@@ -17,7 +17,7 @@
 | Penyusun | Fahri |
 | Tanggal Penyusunan | 15 November 2026 |
 | Tanggal Revisi | 30 November 2026 |
-| Versi Dokumen | 1.5 |
+| Versi Dokumen | 1.5.1 |
 | Repositori | `https://github.com/fahrizaza/Vita-Travel` |
 | Website Daring | `https://vita-travel.netlify.app` (rincian pada Bab IV.5.5) |
 | Basis Data Daring | Aiven for PostgreSQL (rincian pada Bab IV.5.3) |
@@ -1676,7 +1676,7 @@ proyek: **`https://github.com/fahrizaza/Vita-Travel`** (publik).
 
 | Cabang | Fungsi | Isi |
 | --- | --- | --- |
-| `main` | Versi stabil dan siap diserahkan | Seluruh sistem, diberi penanda versi rilis; terakhir `v1.5.0` |
+| `main` | Versi stabil dan siap diserahkan | Seluruh sistem, diberi penanda versi rilis; terakhir `v1.5.1` |
 | `develop` | Penggabungan seluruh fitur sebelum masuk `main` | Seluruh sistem, titik lanjut pengerjaan berikutnya |
 | `feature/website-profil` | Pengerjaan website company profile | `web/`, `legacy/` |
 | `feature/backend-api` | Pengerjaan REST API dan basis data | `backend/` |
@@ -1708,6 +1708,7 @@ Penanda versi yang sudah dibuat:
 | `v1.4.0` | Penataan ulang struktur: website dipindahkan ke folder `web/` |
 | `v1.4.1` | Penyelarasan daftar penanda versi dan urutan daftar tabel pada dokumen |
 | `v1.5.0` | Penyebaran REST API dan aplikasi Flutter web ke Vercel dalam satu project |
+| `v1.5.1` | Diagram diganti hasil ekspor draw.io dan panduan presentasi ditambahkan |
 
 Perintah yang dipakai:
 
@@ -1934,7 +1935,7 @@ berkas itu, sehingga diagram dapat diperbarui bila rancangan berubah.
 | Item | Keterangan |
 | --- | --- |
 | Repositori GitHub | `https://github.com/fahrizaza/Vita-Travel` (publik) |
-| Versi terilis | `v1.0.0` sistem, `v1.1.0` dokumen, `v1.2.0` basis data Aiven, `v1.3.0` penyebaran website, `v1.4.0` penataan struktur, `v1.4.1` penyelarasan dokumen, `v1.5.0` penyebaran API dan Flutter web |
+| Versi terilis | `v1.0.0` sistem, `v1.1.0` dokumen, `v1.2.0` basis data Aiven, `v1.3.0` penyebaran website, `v1.4.0` penataan struktur, `v1.4.1` penyelarasan dokumen, `v1.5.0` penyebaran API dan Flutter web, `v1.5.1` diagram draw.io dan panduan presentasi |
 | Cabang | `main`, `develop`, `feature/website-profil`, `feature/backend-api`, `feature/mobile-app`, `feature/dokumentasi`, `feature/database-aiven`, `feature/deploy-website`, `refactor/pisahkan-web`, serta cabang `fix/*` untuk perbaikan |
 | **Alamat website (daring)** | **`https://vita-travel.netlify.app`** — sudah berjalan, seluruh halaman diuji |
 | Alamat API hasil deploy | **`https://vita-travel-api.vercel.app/api`** — sudah berjalan, satu project dengan aplikasi Flutter web |
