@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soal Backend — Vita Travel</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1a1a1a;
+    --muted: #5b6470;
+    --line: #dfe3e8;
+    --accent: #1f4e8c;
+    --code-bg: #f5f6f8;
+    --ok: #1b6e3d;
+    --ok-bg: #eef7f1;
+    --warn: #8a5a00;
+    --warn-bg: #fdf6e7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px 20px 72px;
+    background: var(--bg);
+    color: var(--fg);
+    font: 16px/1.65 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 860px; margin: 0 auto; }
+
+  header { border-bottom: 2px solid var(--fg); padding-bottom: 18px; margin-bottom: 8px; }
+  header p.eyebrow {
+    margin: 0 0 6px; font-size: 12px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  h1 { margin: 0 0 8px; font-size: 30px; line-height: 1.2; }
+  header .sub { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .panel {
+    background: var(--code-bg); border: 1px solid var(--line);
+    border-radius: 8px; padding: 14px 18px; margin: 22px 0 30px;
+    font-size: 14px; color: #2b3440;
+  }
+  .panel h2 { margin: 0 0 8px; font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .panel ol { margin: 0; padding-left: 20px; }
+  .panel li { margin: 3px 0; }
+
+  h2.bagian {
+    margin: 42px 0 4px; font-size: 13px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--accent);
+    border-bottom: 1px solid var(--line); padding-bottom: 6px;
+  }
+
+  article.soal { margin: 26px 0; padding-bottom: 22px; border-bottom: 1px dashed var(--line); }
+  article.soal:last-of-type { border-bottom: 0; }
+  .nomor {
+    display: inline-block; min-width: 30px; font-weight: 700; font-size: 15px;
+    color: var(--accent);
+  }
+  /* Hanging indent: garis pertama ditarik ke kiri sejauh lebar kolom nomor,
+     sehingga baris lanjutan sejajar dengan TEKS, bukan dengan nomornya.
+     Tanpa ini, kata terakhir soal terlempar ke margin kiri dan sulit dibaca. */
+  .tanya {
+    margin: 0 0 12px; font-weight: 600; font-size: 17px;
+    padding-left: 34px; text-indent: -34px;
+  }
+  .petunjuk { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+
+  pre {
+    margin: 12px 0; padding: 12px 14px; background: var(--code-bg);
+    border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    border-radius: 6px; overflow-x: auto;
+    font: 13px/1.55 ui-monospace, "SF Mono", Consolas, "Liberation Mono", monospace;
+    color: #24303d;
+  }
+  pre .c { color: #6b7684; font-style: italic; }
+  pre .k { color: #a626a4; }
+  pre .s { color: #4078f2; }
+  code.inline {
+    background: var(--code-bg); border: 1px solid var(--line); border-radius: 3px;
+    /* Padding kanan-kiri dibuat tipis (2px, bukan 5px) supaya tanda baca yang
+       mengikuti kode — koma, titik, tanda tanya — tidak terlihat terpisah jauh.
+       Dengan 5px, "COALESCE ," terbaca seperti salah ketik. */
+    padding: 1px 2px; font: 12.5px ui-monospace, "SF Mono", Consolas, monospace;
+    overflow-wrap: anywhere;
+  }
+
+  details { margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; background: #fcfcfd; }
+  details[open] { background: #fff; }
+  summary {
+    cursor: pointer; padding: 10px 14px; font-weight: 600; font-size: 14px;
+    color: var(--ok); list-style: none; user-select: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "▸ "; }
+  details[open] summary::before { content: "▾ "; }
+  summary.jwb { color: var(--warn); }
+  .isi { padding: 2px 16px 16px; font-size: 15px; }
+  .isi p { margin: 0 0 10px; }
+  .isi ul, .isi ol { margin: 0 0 10px; padding-left: 22px; }
+  .isi li { margin: 3px 0; }
+  .isi table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 14px; }
+  .isi th, .isi td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+  .isi th { background: var(--code-bg); font-weight: 600; }
+
+  /* ---------- kolom isian jawaban ---------- */
+  .jawab-wrap { margin: 12px 0 0; }
+  .label-jawab {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 12px; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--muted); margin-bottom: 6px;
+  }
+  .label-jawab .simpan { text-transform: none; letter-spacing: 0; color: var(--ok); font-size: 12px; }
+  textarea {
+    width: 100%; min-height: 84px; resize: vertical;
+    border: 1px solid #c9d1da; border-radius: 7px; padding: 10px 12px;
+    font: inherit; font-size: 15px; line-height: 1.55; color: var(--fg);
+    background: #fff;
+  }
+  textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  textarea::placeholder { color: #9aa4b0; }
+
+  /* ---------- pilihan ganda ---------- */
+  .opsi { display: grid; gap: 8px; margin: 12px 0 0; }
+  .opsi label {
+    display: flex; gap: 10px; align-items: flex-start;
+    border: 1px solid var(--line); border-radius: 7px;
+    padding: 9px 12px; cursor: pointer; background: #fff;
+  }
+  .opsi label:hover { border-color: var(--accent); }
+  .opsi input { margin: 5px 0 0; flex: 0 0 auto; }
+  .opsi .huruf { font-weight: 700; color: var(--accent); flex: 0 0 14px; }
+  .opsi code.snip {
+    font: 12.5px/1.5 ui-monospace, "SF Mono", Consolas, monospace;
+    white-space: pre-wrap; overflow-wrap: anywhere; color: #24303d;
+  }
+  .opsi label.benar { border-color: #2e7d32; background: var(--ok-bg); }
+  .opsi label.salah { border-color: #c62828; background: #fdecea; }
+  .tanda { margin-left: auto; font-size: 12px; font-weight: 700; }
+  .benar .tanda { color: var(--ok); }
+  .salah .tanda { color: #c62828; }
+
+  /* ---------- bilah alat ---------- */
+  .toolbar {
+    margin: 34px 0 0; padding: 14px 16px; border: 1px solid var(--line);
+    border-radius: 8px; background: var(--code-bg);
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+  }
+  .toolbar button {
+    font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--accent); border-radius: 6px;
+    padding: 8px 14px; background: var(--accent); color: #fff;
+  }
+  .toolbar button.kedua { background: #fff; color: var(--accent); }
+  .toolbar button:hover { filter: brightness(1.08); }
+  .kabar { font-size: 13px; color: var(--ok); font-weight: 600; }
+
+  /* ---------- skor ---------- */
+  .nilai {
+    margin-top: 18px; padding: 16px 20px; border: 2px solid var(--fg);
+    border-radius: 8px; display: flex; gap: 28px; flex-wrap: wrap; align-items: baseline;
+  }
+  .nilai span { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .nilai b { font-size: 20px; }
+
+  @media (max-width: 560px) {
+    h1 { font-size: 24px; }
+    h2.bagian { font-size: 12px; letter-spacing: .08em; }
+    .nilai { gap: 16px; }
+    .tanya { font-size: 16px; padding-left: 30px; text-indent: -30px; }
+  }
+  .nilai {
+    margin-top: 44px; padding: 16px 20px; border: 2px solid var(--fg);
+    border-radius: 8px; display: flex; gap: 28px; flex-wrap: wrap; align-items: baseline;
+  }
+  .nilai span { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .nilai b { font-size: 22px; }
+
+  footer { margin-top: 36px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+
+  @media print {
+    body { padding: 0; font-size: 11pt; }
+    .panel, details { break-inside: avoid; }
+    article.soal { break-inside: avoid; }
+    details { background: #fff; }
+    details > summary { color: #000; }
+    details:not([open]) > .isi { display: none; }
+    pre { border-left-color: #000; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <p class="eyebrow">Latihan Live Coding · KOKE XI RPL</p>
+  <h1>Soal Memahami Backend Vita Travel</h1>
+  <p class="sub">20 soal. Semua kutipan kode diambil apa adanya dari proyek Vita Travel, dengan nomor baris yang bisa kamu buka langsung.</p>
+</header>
+
+<div class="panel">
+  <h2>Cara mengerjakan</h2>
+  <ol>
+    <li>Jawab <strong>tanpa membuka</strong> berkasnya dulu, langsung di kolom yang tersedia.</li>
+    <li>Jawabanmu <strong>tersimpan otomatis</strong> di peramban ini — boleh ditutup, nanti lanjut lagi.</li>
+    <li>Setelah yakin, tekan <strong>Salin semua jawaban</strong>, lalu tempel ke chat untuk saya periksa.</li>
+    <li>Baru setelah itu buka kotak <em>Lihat jawaban</em> dan bandingkan sendiri.</li>
+    <li>Soal yang kamu lewati (tidak bisa dijawab) itulah yang perlu kamu baca ulang di kode.</li>
+    <li>Versi cetak: <code class="inline">⌘P</code> → Save as PDF. Jawaban yang tertutup tidak ikut tercetak.</li>
+  </ol>
+</div>
+
+<h2 class="bagian">Bagian A — Alur Permintaan (soal 1–3)</h2>
+
+<article class="soal">
+  <p class="tanya"><span class="nomor">1.</span> Baris ini ada di <code class="inline">src/app.js</code> baris 61. Untuk apa, dan apa yang terjadi pada aplikasi Flutter kalau baris ini dihapus?</p>
+<pre><span class="c">// src/app.js</span>
+app.use(cors());</pre>
+  <div class="jawab-wrap"><label class="label-jawab" for="j1"><span>Jawabanmu</span><span class="simpan" data-simpan="1"></span></label><textarea id="j1" data-q="1" rows="3" placeholder="Tulis jawabanmu di sini…"></textarea></div>
+  <details>
+    <summary class="jwb">Lihat jawaban</summary>
+    <div class="isi">
+      <p><code class="inline">cors()</code> memberi izin kepada halaman web dari alamat lain (misalnya Flutter web di <code>localhost:5555</code>) untuk memanggil API ini.</p>
+      <p>Kalau dihapus: aplikasi Flutter yang berjalan di peramban akan <strong>diblokir peramban</strong> sebelum request-nya sampai ke server. Gejalanya halaman tampil kosong atau data tidak muncul, tetapi server tidak mencatat galat apa pun — karena yang menolak adalah peramban, bukan server.</p>
+      <p>Aplikasi Android asli <strong>tidak terpengaruh</strong>, karena aturan CORS hanya berlaku di peramban.</p>
+    </div>
+  </details>
+</article>
+
+<article class="soal">
+  <p class="tanya"><span class="nomor">2.</span> Kenapa <code class="inline">express.json()</code> harus dipasang <em>sebelum</em> rute, bukan sesudahnya? Sebutkan akibatnya kalau urutannya terbalik.</p>
+<pre><span class="c">// src/app.js, baris 64</span>
+app.use(express.json());</pre>
+  <div class="jawab-wrap"><label class="label-jawab" for="j2"><span>Jawabanmu</span><span class="simpan" data-simpan="2"></span></label><textarea id="j2" data-q="2" rows="3" placeholder="Tulis jawabanmu di sini…"></textarea></div>
+  <details>
+    <summary class="jwb">Lihat jawaban</summary>
+    <div class="isi">
+      <p>Middleware di Express berjalan <strong>dari atas ke bawah</strong>, sesuai urutan penulisan. <code>express.json()</code> itu yang membaca isi badan request berformat JSON lalu menyimpannya ke <code class="inline">req.body</code>.</p>
+      <p>Kalau dipasang <em>sesudah</em> rute: rute sudah dijalankan lebih dulu, dan saat itu <code class="inline">req.body</code> masih <code>undefined</code>. Akibatnya:</p>
+      <ul>
+        <li>Validasi gagal karena semua kolom dianggap tidak diisi, atau</li>
+        <li>Query menyimpan nilai <code>undefined</code> ke database, atau</li>
+        <li>Server melempar galat "Cannot read properties of undefined".</li>
+      </ul>
+      <p>Yang sering tertukar: pada <strong>form-data</strong> (unggah gambar), yang mengisi <code>req.body</code> adalah multer, bukan <code>express.json()</code>. Itu sebabnya di <code>booking.routes.js</code> urutannya <code>uploadImage</code> dulu, baru <code>validate</code>.</p>
+    </div>
+  </details>
+</article>
+
+<article class="soal">
+  <p class="tanya"><span class="nomor">3.</span> Di <code class="inline">src/app.js</code>, kenapa <code>notFound</code> dan <code>errorHandler</code> dipasang paling akhir, dan kenapa <code>errorHandler</code> setelah <code>notFound</code>?</p>
+<pre><span class="c">// src/app.js, baris 100 dan 103</span>
+app.use(notFound);
+app.use(errorHandler);</pre>
+  <div class="jawab-wrap"><label class="label-jawab" for="j3"><span>Jawabanmu</span><span class="simpan" data-simpan="3"></span></label><textarea id="j3" data-q="3" rows="3" placeholder="Tulis jawabanmu di sini…"></textarea></div>
+  <details>
+    <summary class="jwb">Lihat jawaban</summary>
+    <div class="isi">
+      <p><strong><code>notFound</code> paling akhir di antara rute</strong>, karena tugasnya menangkap request yang <em>tidak cocok dengan rute mana pun</em>. Kalau dipasang di atas, semua request akan tertangkap di situ dan rute asli tidak pernah dijalankan.</p>
+      <p><strong><code>errorHandler</code> setelah <code>notFound</code></strong>, karena Express mengenali penangan galat dari jumlah parameternya: <code>(err, req, res, next)</code> — empat parameter, bukan tiga. Penangan galat harus berada setelah semua kemungkinan sumber galat, supaya setiap <code>throw</code> dari rute atau middleware "jatuh" ke situ.</p>
+      <p>Kalau <code>errorHandler</code> ditaruh di atas: galat dari rute di bawahnya tidak akan tertangkap, dan klien menerima halaman galat HTML bawaan Express, bukan JSON <code>{ success: false, message: ... }</code>.</p>
+    </div>
+  </details>
+</article>
+
+<h2 class="bagian">Bagian B — Validasi (soal 4–7)</h2>
+
+<article class="soal">
+  <p class="tanya"><span class="nomor">4.</span> Kenapa memakai <code class="inline">safeParse</code> dan bukan <code class="inline">parse</code>? Apa bedanya?</p>
+<pre><span class="c">// src/middleware/validate.js</span>
+const result = schema.safeParse(req.body ?? {});
+
+if (!result.success) {
+  const errors = result.error.issues.map((issue) =&gt; ({
+    field: issue.path.join("."),
+    message: issue.message,
+  }));
+  throw new ApiError(400, errors[0].message, errors);
+}</pre>
+  <div class="jawab-wrap"><label class="label-jawab" for="j4"><span>Jawabanmu</span><span class="simpan" data-simpan="4"></span></label><textarea id="j4" data-q="4" rows="3" placeholder="Tulis jawabanmu di sini…"></textarea></div>
+  <details>
+    <summary class="jwb">Lihat jawaban</summary>
+    <div class="isi">
+      <table>
+        <tr><th></th><th><code>parse</code></th><th><code>safeParse</code></th></tr>
+        <tr><td>Kalau gagal</td><td>langsung melempar galat</td><td>mengembalikan <code>{ success: false, error }</code></td></tr>
+        <tr><td>Kita bisa</td><td>tidak bisa menyusun pesan sendiri</td><td>menyusun daftar galat per kolom</td></tr>
+      </table>
+      <p>Dengan <code>safeParse</code>, kita bisa mengubah galat zod menjadi bentuk yang ramah aplikasi: <code>{ field, message }</code> untuk setiap kolom. Aplikasi Flutter memakai daftar itu untuk menyorot kolom mana yang salah, bukan hanya menampilkan satu pesan umum.</p>
+      <p>Kalau memakai <code>parse</code>, galatnya tetap tertangkap <code>errorHandler</code>, tetapi bentuknya milik zod — bukan bentuk yang kita janjikan ke klien.</p>
+    </div>
+  </details>
+</article>
+
+<article class="soal">
+  <p class="tanya"><span class="nomor">5.</span> Apa fungsi baris <code class="inline">req.body = result.data;</code> ini? Kenapa <code>req.body</code> diganti, bukan dibiarkan saja?</p>
+<pre><span class="c">// src/middleware/validate.js, akhir fungsi</span>
+req.body = result.data;
+next();</pre>
+  <div class="jawab-wrap"><label class="label-jawab" for="j5"><span>Jawabanmu</span><span class="simpan" data-simpan="5"></span></label><textarea id="j5" data-q="5" rows="3" placeholder="Tulis jawabanmu di sini…"></textarea></div>
+  <details>
+    <summary class="jwb">Lihat jawaban</summary>
+    <div class="isi">
+      <p><code>result.data</code> adalah isi yang <strong>sudah dibersihkan dan diubah tipenya</strong> oleh zod, berdasarkan aturan di <code>src/validators.js</code>. Contoh nyata:</p>
+      <ul>
+        <li><code>"  Budi  "</code> → <code>"Budi"</code> (spasi dibuang oleh <code>.trim()</code>)</li>
+        <li><code>"3"</code> (teks) → <code>3</code> (angka, oleh <code>z.coerce</code>)</li>
+        <li><code>"Budi@Mail.com"</code> → <code>"budi@mail.com"</code> (oleh <code>.toLowerCase()</code>)</li>
+        <li>kolom kosong <code>""</code> → <code>undefined</code> lalu <code>null</code></li>
+      </ul>
+      <p>Kalau tidak diganti, controller akan menerima isi <strong>mentah</strong> dari klien: masih ada spasi, angka masih berupa teks, dan huruf besar-kecil belum diseragamkan. Akibatnya query bisa menyimpan data yang tidak konsisten, atau perbandingan di database gagal.</p>
+      <p><code>next()</code> memanggil middleware atau controller berikutnya — inilah tanda "sudah lolos, silakan lanjut".</p>
+    </div>
+  </details>
+</article>
+
+<article class="soal">
+  <p class="tanya"><span class="nomor">6.</span> Perhatikan potongan aturan dari <code class="inline">validators.js</code>. Jelaskan apa yang diperiksa, dan kenapa kolom <code class="inline">business_name</code> TIDAK wajib untuk semua orang.</p>
+<pre><span class="c">// src/validators.js — registerSchema (disederhanakan)</span>
+export const registerSchema = z
+  .object({
+    name: requiredText("Nama", 3, 100),
+    role: z.enum(["buyer", "seller"], "Pilih daftar sebagai buyer atau seller"),
+    business_name: optionalText("Nama usaha", 120),
+  })
+  .refine((data) =&gt; data.role !== "seller" || data.business_name, {
+    path: ["business_name"],
+    message: "Nama usaha wajib diisi untuk seller",
+  });</pre>
+  <div class="jawab-wrap"><label class="label-jawab" for="j6"><span>Jawabanmu</span><span class="simpan" data-simpan="6"></span></label><textarea id="j6" data-q="6" rows="3" placeholder="Tulis jawabanmu di sini…"></textarea></div>
+  <details>
+    <summary class="jwb">Lihat jawaban</summary>
+    <div class="isi">
+      <p>Bagian <code>.object({...})</code> memeriksa <strong>satu kolom demi satu kolom</strong>. Di situ <code>business_name</code> hanya <code>optionalText</code> — boleh kosong.</p>
+      <p><code>.refine(...)</code> dipakai karena aturannya <strong>membandingkan dua kolom sekaligus</strong>, dan itu tidak bisa dilakukan aturan per kolom. Cara bacanya:</p>
+<pre>(data.role !== "seller") || data.business_name
+      ↑                        ↑
+  kalau BUKAN seller      ATAU nama usaha ada</pre>
+      <p>Kalau role-nya <strong>buyer</strong>: bagian kiri sudah <code>true</code>, jadi aturan langsung lolos — buyer tidak punya usaha.</p>
+      <p>Kalau role-nya <strong>seller</strong>: bagian kiri <code>false</code>, sehingga <code>business_name</code> wajib ada. Kalau kosong, muncul galat dan <code>path</code> menunjuk kolom <code>business_name</code>, supaya aplikasi menyorot kolom yang tepat.</p>
+    </div>
+  </details>
+</article>
+
+<article class="soal">
+  <p class="tanya"><span class="nomor">7.</span> Kenapa validasi ditaruh di middleware sebelum controller, bukan langsung di dalam controller?</p>
+  <div class="jawab-wrap"><label class="label-jawab" for="j7"><span>Jawabanmu</span><span class="simpan" data-simpan="7"></span></label><textarea id="j7" data-q="7" rows="3" placeholder="Tulis jawabanmu di sini…"></textarea></div>
+  <details>
+    <summary class="jwb">Lihat jawaban</summary>
+    <div class="isi">
+      <p>Tiga alasan, dan semuanya praktis:</p>
+      <ol>
+        <li><strong>Tidak diulang.</strong> Aturan ditulis sekali di <code>validators.js</code>, dipakai rute mana pun yang butuh. Kalau ditaruh di controller, aturan yang sama (misalnya bentuk email) harus ditulis ulang di register dan di login.</li>
+        <li><strong>Controller jadi bersih.</strong> Controller hanya mengurus aturan bisnis ("apakah kuota cukup?"), bukan bentuk data ("apakah ini teks?"). Dua hal berbeda tidak bercampur dalam satu fungsi panjang.</li>
+        <li><strong>Gagal lebih awal.</strong> Data salah ditolak sebelum menyentuh database, jadi tidak ada query yang sia-sia dan tidak ada data setengah jadi.</li>
+      </ol>
+      <p>Yang tetap di controller: aturan yang <strong>butuh data dari database</strong>, misalnya "sisa kuota cukup atau tidak". Itu tidak bisa diperiksa di validator karena validator tidak membaca database.</p>
+    </div>
+  </details>
+</article>
+
+<h2 class="bagian">Bagian C — Database dan Transaksi (soal 8–12)</h2>
+
+<article class="soal">
+  <p class="tanya"><span class="nomor">8.</span> Kenapa query ini memakai <code class="inline">$1</code>, bukan menempel langsung nilai <code>listing_id</code> ke dalam teks SQL? Apa nama celah yang dicegah?</p>
+<pre><span class="c">// src/controllers/booking.controller.js, baris ±203</span>
+const found = await client.query(
+  "SELECT * FROM listings WHERE id = $1 AND status = 'active' FOR UPDATE",
+  [listing_id],
+);</pre>
+  <div class="jawab-wrap"><label class="label-jawab" for="j8"><span>Jawabanmu</span><span class="simpan" data-simpan="8"></span></label><textarea id="j8" data-q="8" rows="3" placeholder="Tulis jawabanmu di sini…"></textarea></div>
+  <details>
+    <summary class="jwb">Lihat jawaban</summary>
+    <div class="isi">
+      <p>Mencegah <strong>SQL injection</strong>.</p>
+      <p>Kalau nilainya ditempel sebagai teks, orang bisa mengirim id berisi perintah SQL. Contoh yang terkenal:</p>
+<pre>// BAHAYA — jangan pernah begini
+`SELECT * FROM listings WHERE id = ${listing_id}`</pre>
+      <p>Kalau <code>listing_id</code> berisi <code>1 OR 1=1</code>, query-nya berubah arti dan mengembalikan <strong>semua</strong> listing. Kalau berisi <code>1; DROP TABLE listings</code>, lebih parah lagi.</p>
+      <p>Dengan <code>$1</code>, driver <code>pg</code> mengirim nilainya <strong>terpisah</strong> dari perintah SQL. Database memperlakukan isinya selalu sebagai <em>nilai</em>, tidak pernah sebagai <em>perintah</em>. Jadi apa pun yang dikirim pengguna, ia tetap sekadar data.</p>
+    </div>
+  </details>
+</article>
+
+<article class="soal">
+  <p class="tanya"><span class="nomor">9.</span> Apa itu <code class="inline">FOR UPDATE</code> di akhir query nomor 8? Masalah nyata apa yang dicegahnya?</p>
+  <div class="jawab-wrap"><label class="label-jawab" for="j9"><span>Jawabanmu</span><span class="simpan" data-simpan="9"></span></label><textarea id="j9" data-q="9" rows="3" placeholder="Tulis jawabanmu di sini…"></textarea></div>
+  <details>
+    <summary class="jwb">Lihat jawaban</summary>
+    <div class="isi">
+      <p><code>FOR UPDATE</code> <strong>mengunci baris</strong> yang dibaca, sampai transaksi selesai (COMMIT atau ROLLBACK). Selama terkunci, transaksi lain yang ingin membaca baris yang sama <em>harus menunggu</em>.</p>
+      <p><strong>Masalah yang dicegah:</strong> kuota tinggal 1 kursi, dua buyer menekan "Pesan" hampir bersamaan.</p>
+      <ul>
+        <li>Tanpa kunci: keduanya membaca "sisa 1", keduanya lolos pemeriksaan, keduanya menyimpan pesanan → <strong>kursi terjual dua kali</strong>.</li>
+        <li>Dengan kunci: buyer pertama mengunci baris, buyer kedua menunggu. Setelah buyer pertama selesai, buyer kedua membaca "sisa 0" dan ditolak dengan 409.</li>
+      </ul>
+      <p>Analogi yang mudah diingat: dua orang berebut kursi terakhir, tetapi kasirnya melayani satu per satu.</p>
+      <p>Catatan penting: <code>FOR UPDATE</code> hanya berguna <strong>di dalam transaksi</strong>. Di luar transaksi, kuncinya langsung dilepas dan tidak melindungi apa pun.</p>
+    </div>
+  </details>
+</article>
+
+<article class="soal">
+  <p class="tanya"><span class="nomor">10.</span> Jelaskan peran <code class="inline">BEGIN</code>, <code class="inline">COMMIT</code>, <code class="inline">ROLLBACK</code>, dan <code class="inline">client.release()</code> di fungsi ini.</p>
+<pre><span class="c">// src/db.js — transaction(), disederhanakan</span>
+export async function transaction(callback) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const result = await callback(client);
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}</pre>
+  <div class="jawab-wrap"><label class="label-jawab" for="j10"><span>Jawabanmu</span><span class="simpan" data-simpan="10"></span></label><textarea id="j10" data-q="10" rows="3" placeholder="Tulis jawabanmu di sini…"></textarea></div>
+  <details>
+    <summary class="jwb">Lihat jawaban</summary>
+    <div class="isi">
+      <table>
+        <tr><th>Perintah</th><th>Artinya</th></tr>
+        <tr><td><code>BEGIN</code></td><td>Mulai satu paket. Semua perubahan setelah ini belum permanen.</td></tr>
+        <tr><td><code>COMMIT</code></td><td>Simpan permanen seluruh isi paket.</td></tr>
+        <tr><td><code>ROLLBACK</code></td><td>Batalkan seluruh isi paket — seperti tombol undo untuk semua langkah di dalamnya.</td></tr>
+        <tr><td><code>client.release()</code></td><td>Kembalikan koneksi ke kolam supaya bisa dipakai request lain.</td></tr>
+      </table>
+      <p><strong>Kenapa <code>release()</code> ada di <code>finally</code>?</strong> Karena <code>finally</code> <em>selalu</em> dijalankan, baik berhasil maupun gagal. Kalau <code>release()</code> diletakkan hanya di jalur sukses, setiap galat akan meninggalkan satu koneksi tergantung. Setelah beberapa galat, kolam koneksi habis dan <strong>server berhenti melayani</strong> — gejalanya request berikutnya menggantung tanpa jawaban.</p>
+      <p><strong>Contoh nyata pemakaiannya:</strong> mendaftar sebagai seller mengisi <em>dua</em> tabel — <code>users</code> dan <code>seller_profiles</code>. Kalau yang kedua gagal, ROLLBACK membatalkan yang pertama, sehingga tidak ada "akun setengah jadi" yang bisa login tetapi tidak punya profil usaha.</p>
+    </div>
+  </details>
+</article>
+
+<article class="soal">
+  <p class="tanya"><span class="nomor">11.</span> Jelaskan arti query ini per bagian. Kenapa memakai <code class="inline">COALESCE</code>, dan kenapa ada syarat <code class="inline">status &lt;&gt; 'cancelled'</code>?</p>
+<pre><span class="c">// src/controllers/booking.controller.js</span>
+SELECT COALESCE(SUM(participants), 0) AS total FROM bookings
+ WHERE listing_id = $1 AND status &lt;&gt; 'cancelled'</pre>
+  <div class="jawab-wrap"><label class="label-jawab" for="j11"><span>Jawabanmu</span><span class="simpan" data-simpan="11"></span></label><textarea id="j11" data-q="11" rows="3" placeholder="Tulis jawabanmu di sini…"></textarea></div>
+  <details>
+    <summary class="jwb">Lihat jawaban</summary>
+    <div class="isi">
+      <table>
+        <tr><th>Potongan</th><th>Arti</th></tr>
+        <tr><td><code>SUM(participants)</code></td><td>Jumlahkan kolom peserta dari semua baris yang cocok.</td></tr>
+        <tr><td><code>COALESCE(..., 0)</code></td><td>Kalau hasilnya <code>NULL</code>, pakai <code>0</code>.</td></tr>
+        <tr><td><code>AS total</code></td><td>Beri nama kolom hasilnya <code>total</code>.</td></tr>
+        <tr><td><code>listing_id = $1</code></td><td>Hanya pesanan untuk listing yang dimaksud.</td></tr>
+        <tr><td><code>status &lt;&gt; 'cancelled'</code></td><td><code>&lt;&gt;</code> artinya "tidak sama dengan": lewati pesanan yang dibatalkan.</td></tr>
+      </table>
+      <p><strong>Kenapa <code>COALESCE</code>?</strong> Kalau listing belum punya pesanan sama sekali, <code>SUM</code> atas nol baris menghasilkan <code>NULL</code>, bukan 0. Tanpa <code>COALESCE</code>, perhitungan sisa kuota menjadi <code>NULL</code> dan perbandingan <code>participants &gt; NULL</code> selalu bernilai tidak diketahui — pesanan bisa lolos padahal kuota sudah penuh.</p>
+      <p><strong>Kenapa mengecualikan <code>cancelled</code>?</strong> Kursi dari pesanan yang dibatalkan harus kembali tersedia. Kalau ikut dihitung, kuota akan tampak penuh padahal kursinya kosong.</p>
+      <p><strong>Kenapa <code>SUM(participants)</code> dan bukan <code>COUNT(*)</code>?</strong> Karena satu pesanan bisa berisi beberapa orang. Memesan 4 orang menghabiskan 4 kursi, bukan 1.</p>
+    </div>
+  </details>
+</article>
+
+<article class="soal">
+  <p class="tanya"><span class="nomor">12.</span> Di <code class="inline">seller.controller.js</code>, kenapa grafik pendapatan enam bulan memakai <code class="inline">generate_series</code> dan <code class="inline">LEFT JOIN</code>, bukan query biasa yang menghitung pesanan per bulan?</p>
+  <div class="jawab-wrap"><label class="label-jawab" for="j12"><span>Jawabanmu</span><span class="simpan" data-simpan="12"></span></label><textarea id="j12" data-q="12" rows="3" placeholder="Tulis jawabanmu di sini…"></textarea></div>
+  <details>
+    <summary class="jwb">Lihat jawaban</summary>
+    <div class="isi">
+      <p><code>generate_series</code> <strong>membuat daftar tanggal buatan</strong> lebih dulu: dari 5 bulan lalu sampai bulan ini, melangkah 1 bulan → tepat 6 titik.</p>
+      <p><code>LEFT JOIN</code> menempelkan pesanan ke titik bulan yang sesuai, dan <strong>tetap mempertahankan bulan yang tidak punya pesanan</strong> (nilainya 0).</p>
+      <p><strong>Kalau tanpa <code>generate_series</code></strong> — hanya mengelompokkan pesanan yang ada — bulan tanpa penjualan <em>tidak muncul sama sekali</em>. Grafiknya jadi melompat: garis dari Juni langsung ke Agustus, seolah tidak ada Juli. Itu membohongi pembaca laporan, karena bulan kosong justru informasi penting: penjualan sedang sepi.</p>
+      <p><strong>Kenapa <code>LEFT</code>, bukan <code>JOIN</code> biasa?</strong> <code>JOIN</code> biasa (inner) hanya menyisakan bulan yang punya pasangan. Bulan kosong ikut terbuang, dan masalahnya sama seperti di atas.</p>
+      <p><strong>Jebakan yang sering muncul:</strong> syarat <code>status IN ('confirmed','completed')</code> harus ditaruh di klausa <code>ON</code>, bukan <code>WHERE</code>. Kalau di <code>WHERE</code>, baris bulannya ikut terbuang saat tidak ada pesanan yang cocok — dan bulan kosong hilang lagi.</p>
+    </div>
+  </details>
+</article>
+
+<h2 class="bagian">Bagian D — Keamanan dan Hak Akses (soal 13–16)</h2>
+
+<article class="soal">
+  <p class="tanya"><span class="nomor">13.</span> Kenapa <code class="inline">router.use(verifyToken)</code> ditulis <em>sebelum</em> semua rute di berkas ini? Apa yang terjadi kalau diletakkan setelahnya?</p>
+<pre><span class="c">// src/routes/booking.routes.js, baris 74</span>
+router.use(verifyToken);
+
+router.get("/", booking.getBookings);
+router.post("/", buyerOnly, validate(bookingSchema), booking.createBooking);</pre>
+  <div class="jawab-wrap"><label class="label-jawab" for="j13"><span>Jawabanmu</span><span class="simpan" data-simpan="13"></span></label><textarea id="j13" data-q="13" rows="3" placeholder="Tulis jawabanmu di sini…"></textarea></div>
+  <details>
+    <summary class="jwb">Lihat jawaban</summary>
+    <div class="isi">
+      <p><code>router.use()</code> memasang middleware untuk <strong>semua rute yang ditulis setelahnya</strong>. Jadi semua endpoint di bawah baris itu wajib login.</p>
+      <p>Kalau diletakkan setelah rute: rute-rute di atasnya <strong>tidak terlindungi</strong> — siapa pun bisa memanggilnya tanpa token, termasuk tanpa login sama sekali.</p>
+      <p>Perhatikan juga <code>buyerOnly</code>: itu <code>allowRoles("buyer")</code>, yang membaca <code>req.user.role</code>. <code>req.user</code> baru terisi oleh <code>verifyToken</code>. Karena itu urutannya harus <strong>verifyToken dulu, baru allowRoles</strong> — kalau dibalik, <code>allowRoles</code> tidak menemukan apa pun dan semua permintaan ditolak.</p>
+      <p>Di <code>seller.routes.js</code> malah ditulis satu baris: <code>router.use(verifyToken, allowRoles("seller"))</code> — dua satpam sekaligus, urutannya tetap sama.</p>
+    </div>
+  </details>
+</article>
+
+<article class="soal">
+  <p class="tanya"><span class="nomor">14.</span> Fungsi ini memeriksa kepemilikan, bukan hanya login. Kenapa pemeriksaan ini perlu kalau pengguna sudah login? Sebutkan nama celah yang dicegah.</p>
+<pre><span class="c">// src/controllers/listing.controller.js</span>
+async function findOwnListing(listingId, sellerId) {
+  const result = await pool.query("SELECT * FROM listings WHERE id = $1", [listingId]);
+  const listing = result.rows[0];
+  if (!listing) throw new ApiError(404, "Listing tidak ditemukan");
+  if (listing.seller_id !== sellerId) throw new ApiError(403, "Ini bukan listing milik Anda");
+  return listing;
+}</pre>
+  <div class="jawab-wrap"><label class="label-jawab" for="j14"><span>Jawabanmu</span><span class="simpan" data-simpan="14"></span></label><textarea id="j14" data-q="14" rows="3" placeholder="Tulis jawabanmu di sini…"></textarea></div>
+  <details>
+    <summary class="jwb">Lihat jawaban</summary>
+    <div class="isi">
+      <p>Sudah login <strong>belum berarti</strong> boleh mengubah data apa pun. Tanpa pemeriksaan ini, <strong>seller A bisa mengubah atau menghapus listing seller B</strong> hanya dengan menebak angka id di URL: <code>/api/seller/listings/7</code>, <code>/8</code>, dan seterusnya.</p>
+      <p>Nama celahnya <strong>IDOR</strong> (<em>Insecure Direct Object Reference</em>): aplikasi memakai id dari permintaan langsung sebagai rujukan objek, tanpa memeriksa apakah peminta berhak atas objek itu.</p>
+      <p>Perhatikan urutan pemeriksaannya:</p>
+      <ol>
+        <li><strong>404</strong> kalau listing tidak ada — datanya memang tidak ada.</li>
+        <li><strong>403</strong> kalau ada tetapi milik orang lain — datanya ada, tapi kamu tidak berhak.</li>
+      </ol>
+      <p>Membedakan keduanya penting: 404 berarti "salah alamat", 403 berarti "alamatnya benar, tapi kamu bukan pemiliknya".</p>
+    </div>
+  </details>
+</article>
+
+<article class="soal">
+  <p class="tanya"><span class="nomor">15.</span> Kenapa pesan galat login ini sama untuk "email tidak ada" dan "password salah"? Bukankah pesan yang spesifik lebih membantu pengguna?</p>
+<pre><span class="c">// src/controllers/auth.controller.js</span>
+const passwordMatches = found &amp;&amp; (await bcrypt.compare(password, found.password_hash));
+if (!passwordMatches) throw new ApiError(401, "Email atau password salah");</pre>
+  <div class="jawab-wrap"><label class="label-jawab" for="j15"><span>Jawabanmu</span><span class="simpan" data-simpan="15"></span></label><textarea id="j15" data-q="15" rows="3" placeholder="Tulis jawabanmu di sini…"></textarea></div>
+  <details>
+    <summary class="jwb">Lihat jawaban</summary>
+    <div class="isi">
+      <p>Ini keputusan keamanan yang <strong>sengaja mengorbankan kenyamanan</strong>.</p>
+      <p>Kalau pesannya dibedakan:</p>
+      <ul>
+        <li>"Email tidak terdaftar" → penyerang tahu email itu <strong>tidak dipakai</strong>.</li>
+        <li>"Password salah" → penyerang tahu email itu <strong>ada</strong>, dan tinggal menebak passwordnya.</li>
+      </ul>
+      <p>Dengan pesan yang sama, penyerang tidak bisa memastikan mana yang salah. Teknik menebak email terdaftar seperti ini disebut <em>user enumeration</em>.</p>
+      <p><strong>Perhatikan juga <code>found &amp;&amp; ...</code>:</strong> kalau email tidak ditemukan, <code>found</code> bernilai <code>undefined</code>, dan bagian <code>bcrypt.compare</code> <strong>tidak dijalankan sama sekali</strong>. Ini mencegah galat "Cannot read property of undefined" — dan sekaligus membuat waktu jawabannya mirip untuk kedua kasus.</p>
+      <p>Yang <em>tetap</em> dibedakan: akun yang dinonaktifkan admin dijawab <strong>403</strong> dengan pesan tersendiri. Itu disengaja, karena pengguna berhak tahu akunnya dinonaktifkan, bukan mengira passwordnya salah.</p>
+    </div>
+  </details>
+</article>
+
+<article class="soal">
+  <p class="tanya"><span class="nomor">16.</span> Kenapa password di-hash dengan <code class="inline">bcrypt</code> dan bukan disimpan apa adanya? Dan kenapa angka <code class="inline">10</code>?</p>
+<pre><span class="c">// src/controllers/auth.controller.js</span>
+const passwordHash = await bcrypt.hash(password, 10);</pre>
+  <div class="jawab-wrap"><label class="label-jawab" for="j16"><span>Jawabanmu</span><span class="simpan" data-simpan="16"></span></label><textarea id="j16" data-q="16" rows="3" placeholder="Tulis jawabanmu di sini…"></textarea></div>
+  <details>
+    <summary class="jwb">Lihat jawaban</summary>
+    <div class="isi">
+      <p><strong>Hash</strong> itu pengacakan satu arah: bisa diubah dari password ke deretan karakter, tetapi <strong>tidak bisa dikembalikan</strong>. Jadi kalau database bocor, penyerang tidak mendapat password aslinya.</p>
+      <p><strong>Angka 10 adalah "cost"</strong> — tingkat kerja. Makin besar, makin lama prosesnya, dan makin mahal bagi penyerang yang mencoba miliaran kombinasi. Angka 10 kira-kira berarti 2<sup>10</sup> = 1.024 putaran perhitungan.</p>
+      <p>Kenapa tidak dibuat sangat besar saja? Karena proses yang sama juga dijalankan setiap kali pengguna sah login. Kalau terlalu lambat, login terasa berat dan server cepat penuh.</p>
+      <p><strong>Saat login, password tidak di-hash lalu dibandingkan.</strong> Yang dipakai <code>bcrypt.compare(password, hash)</code>, karena hash menyimpan "garam" (salt) yang berbeda untuk setiap pengguna. Dua orang dengan password sama akan punya hash berbeda.</p>
+    </div>
+  </details>
+</article>
+
+<h2 class="bagian">Bagian E — Kode Status dan Berkas (soal 17–20)</h2>
+
+<article class="soal">
+  <p class="tanya"><span class="nomor">17.</span> Bedakan <code class="inline">400</code>, <code class="inline">401</code>, <code class="inline">403</code>, <code class="inline">404</code>, dan <code class="inline">409</code>. Beri satu contoh nyata dari proyek ini untuk masing-masing.</p>
+  <div class="jawab-wrap"><label class="label-jawab" for="j17"><span>Jawabanmu</span><span class="simpan" data-simpan="17"></span></label><textarea id="j17" data-q="17" rows="4" placeholder="Tulis jawabanmu di sini…"></textarea></div>
+  <details>
+    <summary class="jwb">Lihat jawaban</summary>
+    <div class="isi">
+      <table>
+        <tr><th>Kode</th><th>Arti</th><th>Contoh di Vita Travel</th></tr>
+        <tr><td><strong>400</strong></td><td>Permintaan salah bentuknya</td><td>Email tidak valid, atau tanggal layanan kosong saat memesan pemandu</td></tr>
+        <tr><td><strong>401</strong></td><td>Belum terautentikasi</td><td>Email atau password salah saat login</td></tr>
+        <tr><td><strong>403</strong></td><td>Sudah dikenali, tetapi tidak berhak</td><td>Seller mengubah listing milik seller lain, atau akun dinonaktifkan admin</td></tr>
+        <tr><td><strong>404</strong></td><td>Datanya tidak ada</td><td>Membuka <code>/api/listings/99999</code></td></tr>
+        <tr><td><strong>409</strong></td><td>Bertentangan dengan keadaan data saat ini</td><td>Memesan melebihi sisa kuota, atau memberi ulasan kedua kali</td></tr>
+      </table>
+      <p><strong>Cara gampang mengingat 401 vs 403:</strong> 401 = "kamu siapa?" (belum terbukti). 403 = "kamu sudah tahu siapa, tapi kamu bukan orang yang berhak."</p>
+      <p><strong>Kenapa 409 dan bukan 400 untuk kuota?</strong> Karena bentuk permintaannya <em>sudah benar</em> — jumlah peserta 3 itu angka yang sah. Yang membuatnya gagal adalah keadaan data (sisa kuota hanya 1). Bedanya di situ.</p>
+    </div>
+  </details>
+</article>
+
+<article class="soal">
+  <p class="tanya"><span class="nomor">18.</span> Kenapa gambar disimpan sebagai <strong>path</strong> di database (misalnya <code class="inline">listings/abc.jpg</code>), lalu diubah menjadi URL lengkap belakangan?</p>
+<pre><span class="c">// src/utils/response.js</span>
+export function fileUrl(req, filePath) {
+  if (!filePath) return null;
+  return `${req.protocol}://${req.get("host")}/uploads/${filePath}`;
+}</pre>
+  <div class="jawab-wrap"><label class="label-jawab" for="j18"><span>Jawabanmu</span><span class="simpan" data-simpan="18"></span></label><textarea id="j18" data-q="18" rows="3" placeholder="Tulis jawabanmu di sini…"></textarea></div>
+  <details>
+    <summary class="jwb">Lihat jawaban</summary>
+    <div class="isi">
+      <p>Karena <strong>alamat server bisa berubah</strong>, sedangkan isi database seharusnya tidak ikut berubah saat itu terjadi.</p>
+      <p>Kalau yang disimpan URL lengkap <code>http://localhost:3001/uploads/abc.jpg</code>:</p>
+      <ul>
+        <li>Di laptop berjalan, tetapi begitu disebar ke server daring, <strong>seluruh gambar rusak</strong> — alamatnya masih menunjuk laptop.</li>
+        <li>Pindah domain berarti harus memperbarui <strong>setiap baris</strong> di database.</li>
+        <li>Data lama dan baru jadi tidak konsisten.</li>
+      </ul>
+      <p>Dengan menyimpan path saja, alamat lengkap disusun <strong>saat data dikirim</strong>, memakai <code>req.protocol</code> (http/https) dan <code>req.get("host")</code> (nama server yang sedang dipakai). Satu database yang sama bisa dipakai di laptop, di server uji, dan di server produksi tanpa diubah.</p>
+      <p><strong>Kenapa <code>if (!filePath) return null;</code></strong> Karena banyak kolom gambar boleh kosong — misalnya bukti transfer sebelum diunggah. Tanpa baris itu, hasilnya akan <code>"http://localhost:3001/uploads/null"</code>, dan aplikasi mencoba memuat gambar yang tidak pernah ada.</p>
+    </div>
+  </details>
+</article>
+
+<article class="soal">
+  <p class="tanya"><span class="nomor">19.</span> Kenapa <code class="inline">updateListing</code> memeriksa kuota baru terhadap jumlah peserta yang sudah memesan, padahal di form sudah ada validasi kuota minimal 1?</p>
+  <div class="jawab-wrap"><label class="label-jawab" for="j19"><span>Jawabanmu</span><span class="simpan" data-simpan="19"></span></label><textarea id="j19" data-q="19" rows="3" placeholder="Tulis jawabanmu di sini…"></textarea></div>
+  <details>
+    <summary class="jwb">Lihat jawaban</summary>
+    <div class="isi">
+      <p>Karena keduanya memeriksa hal yang <strong>berbeda</strong>, dan validator tidak bisa memeriksa yang kedua.</p>
+      <table>
+        <tr><th>Di mana</th><th>Memeriksa</th><th>Kenapa tidak bisa di tempat lain</th></tr>
+        <tr><td>validator</td><td>kuota berupa angka 1–500</td><td>tidak perlu database</td></tr>
+        <tr><td>controller</td><td>kuota ≥ peserta yang sudah memesan</td><td><strong>butuh membaca database</strong> untuk tahu berapa peserta terdaftar</td></tr>
+      </table>
+      <p>Tanpa pemeriksaan di controller: seller bisa mengubah kuota dari 10 menjadi 2, padahal sudah ada 8 orang yang membayar. Enam orang kehilangan kursinya, dan uangnya sudah masuk.</p>
+      <p>Ini contoh bagus untuk menjelaskan <strong>pembagian tugas</strong>: validator mengurus bentuk data, controller mengurus aturan bisnis yang bergantung pada isi database.</p>
+    </div>
+  </details>
+</article>
+
+<article class="soal">
+  <p class="tanya"><span class="nomor">20.</span> Kenapa listing yang sudah punya pesanan tidak boleh dihapus, dan kenapa sarannya "nonaktifkan saja"? Apa yang akan rusak kalau tetap dihapus?</p>
+  <div class="jawab-wrap"><label class="label-jawab" for="j20"><span>Jawabanmu</span><span class="simpan" data-simpan="20"></span></label><textarea id="j20" data-q="20" rows="3" placeholder="Tulis jawabanmu di sini…"></textarea></div>
+  <details>
+    <summary class="jwb">Lihat jawaban</summary>
+    <div class="isi">
+      <p>Karena pesanan <strong>menunjuk</strong> ke listing lewat <code>listing_id</code>. Kalau listingnya hilang, pesanan lama kehilangan rujukan.</p>
+      <p>Yang rusak:</p>
+      <ul>
+        <li><strong>Riwayat pesanan buyer</strong> tidak bisa dibuka — detailnya butuh judul dan gambar listing.</li>
+        <li><strong>Laporan penjualan seller</strong> kehilangan dasar perhitungan, karena pendapatan dihitung lewat listing.</li>
+        <li><strong>Ulasan</strong> kehilangan konteks: ulasan menunjuk pesanan, pesanan menunjuk listing.</li>
+      </ul>
+      <p>Karena itu database diberi aturan <code>ON DELETE RESTRICT</code> pada kolom itu: database sendiri menolak penghapusan, bukan hanya kode aplikasi. Jadi meskipun ada program lain yang mencoba menghapus, datanya tetap terlindungi.</p>
+      <p><strong>Kenapa "nonaktifkan saja"?</strong> Status <code>inactive</code> membuat listing tidak tampil di katalog, tetapi barisnya tetap ada sehingga riwayat tetap utuh. Semua tujuan penghapusan (agar tidak dijual lagi) tercapai tanpa kehilangan data.</p>
+      <p>Prinsip umumnya: <strong>data yang pernah dipakai transaksi tidak dihapus, hanya dinonaktifkan.</strong></p>
+    </div>
+  </details>
+</article>
+
+
+<h2 class="bagian">Bagian F — Pilihan Ganda Kode (PG 1–10)</h2>
+
+<p class="petunjuk" style="margin-bottom:0">Setiap pilihan berupa potongan kode. Pilih satu yang menurutmu benar. Skormu baru muncul setelah kamu menekan <strong>Periksa jawaban PG</strong> di bagian bawah — jadi kamu tidak bisa mencoba-coba sampai hijau.</p>
+
+
+<article class="soal pg" data-pg="1" data-benar="B">
+  <p class="tanya"><span class="nomor">PG-1.</span> Mana query yang <strong>aman</strong> dari SQL injection?</p>
+  <div class="opsi">
+    <label><input type="radio" name="pg1" value="A"><span class="huruf">A</span><code class="snip">pool.query("SELECT * FROM listings WHERE id = " + id)</code></label>
+    <label><input type="radio" name="pg1" value="B"><span class="huruf">B</span><code class="snip">pool.query("SELECT * FROM listings WHERE id = $1", [id])</code></label>
+    <label><input type="radio" name="pg1" value="C"><span class="huruf">C</span><code class="snip">`SELECT * FROM listings WHERE id = ${id}`</code></label>
+    <label><input type="radio" name="pg1" value="D"><span class="huruf">D</span><code class="snip">pool.query("SELECT * FROM listings WHERE id = $1" + " OR 1=1")</code></label>
+  </div>
+  <details>
+    <summary class="jwb">Lihat kunci</summary>
+    <div class="isi"><p><strong>Jawaban: B.</strong> Nilai dikirim terpisah lewat <code class='inline'>$1</code> dan array argumen, jadi database memperlakukannya sebagai <em>nilai</em> — tidak pernah sebagai perintah. Tiga pilihan lain menempelkan isi variabel ke teks SQL.</p></div>
+  </details>
+</article>
+
+<article class="soal pg" data-pg="2" data-benar="B">
+  <p class="tanya"><span class="nomor">PG-2.</span> Form-data berisi foto dan teks. Urutan middleware yang benar di rute mana?</p>
+  <div class="opsi">
+    <label><input type="radio" name="pg2" value="A"><span class="huruf">A</span><code class="snip">router.patch("/:id/payment", validate(paymentSchema), uploadImage("payments"), ctrl)</code></label>
+    <label><input type="radio" name="pg2" value="B"><span class="huruf">B</span><code class="snip">router.patch("/:id/payment", uploadImage("payments"), validate(paymentSchema), ctrl)</code></label>
+    <label><input type="radio" name="pg2" value="C"><span class="huruf">C</span><code class="snip">router.patch("/:id/payment", validate(paymentSchema), ctrl)</code></label>
+    <label><input type="radio" name="pg2" value="D"><span class="huruf">D</span><code class="snip">router.patch("/:id/payment", uploadImage("payments"), ctrl)</code></label>
+  </div>
+  <details>
+    <summary class="jwb">Lihat kunci</summary>
+    <div class="isi"><p><strong>Jawaban: B.</strong> Pada form-data, yang mengisi <code class='inline'>req.body</code> adalah multer. Kalau <code class='inline'>validate</code> jalan lebih dulu, semua kolom dianggap kosong dan permintaan ditolak 400.</p></div>
+  </details>
+</article>
+
+<article class="soal pg" data-pg="3" data-benar="B">
+  <p class="tanya"><span class="nomor">PG-3.</span> Mana perintah UPDATE yang <strong>tidak berbahaya</strong>?</p>
+  <div class="opsi">
+    <label><input type="radio" name="pg3" value="A"><span class="huruf">A</span><code class="snip">UPDATE listings SET status = 'active'</code></label>
+    <label><input type="radio" name="pg3" value="B"><span class="huruf">B</span><code class="snip">UPDATE listings SET status = $1 WHERE id = $2</code></label>
+    <label><input type="radio" name="pg3" value="C"><span class="huruf">C</span><code class="snip">UPDATE listings SET status = $1 WHERE 1 = 1</code></label>
+    <label><input type="radio" name="pg3" value="D"><span class="huruf">D</span><code class="snip">UPDATE listings SET status = $1 OR id = $2</code></label>
+  </div>
+  <details>
+    <summary class="jwb">Lihat kunci</summary>
+    <div class="isi"><p><strong>Jawaban: B.</strong> <code class='inline'>WHERE id = $2</code> membatasi perubahan pada satu baris. Tanpa WHERE (atau dengan <code class='inline'>1 = 1</code>), <strong>seluruh</strong> baris di tabel ikut berubah.</p></div>
+  </details>
+</article>
+
+<article class="soal pg" data-pg="4" data-benar="C">
+  <p class="tanya"><span class="nomor">PG-4.</span> Mana query yang benar untuk menghitung peserta terisi sebuah trip?</p>
+  <div class="opsi">
+    <label><input type="radio" name="pg4" value="A"><span class="huruf">A</span><code class="snip">SELECT SUM(participants) FROM bookings WHERE listing_id = $1</code></label>
+    <label><input type="radio" name="pg4" value="B"><span class="huruf">B</span><code class="snip">SELECT COUNT(*) FROM bookings WHERE listing_id = $1</code></label>
+    <label><input type="radio" name="pg4" value="C"><span class="huruf">C</span><code class="snip">SELECT COALESCE(SUM(participants), 0) FROM bookings WHERE listing_id = $1 AND status &lt;&gt; 'cancelled'</code></label>
+    <label><input type="radio" name="pg4" value="D"><span class="huruf">D</span><code class="snip">SELECT SUM(participants) FROM bookings</code></label>
+  </div>
+  <details>
+    <summary class="jwb">Lihat kunci</summary>
+    <div class="isi"><p><strong>Jawaban: C.</strong> Tiga hal benar sekaligus: <code class='inline'>SUM</code> karena satu pesanan bisa beberapa orang, <code class='inline'>COALESCE</code> agar tanpa pesanan hasilnya 0 bukan NULL, dan <code class='inline'>status &lt;&gt; 'cancelled'</code> agar kursi yang dibatalkan kembali tersedia.</p></div>
+  </details>
+</article>
+
+<article class="soal pg" data-pg="5" data-benar="B">
+  <p class="tanya"><span class="nomor">PG-5.</span> Grafik pendapatan enam bulan harus tetap menampilkan bulan tanpa penjualan. Mana yang benar?</p>
+  <div class="opsi">
+    <label><input type="radio" name="pg5" value="A"><span class="huruf">A</span><code class="snip">JOIN biasa, syarat status ditaruh di WHERE</code></label>
+    <label><input type="radio" name="pg5" value="B"><span class="huruf">B</span><code class="snip">LEFT JOIN dari generate_series, syarat status ditaruh di ON</code></label>
+    <label><input type="radio" name="pg5" value="C"><span class="huruf">C</span><code class="snip">LEFT JOIN dari generate_series, syarat status ditaruh di WHERE</code></label>
+    <label><input type="radio" name="pg5" value="D"><span class="huruf">D</span><code class="snip">JOIN biasa tanpa syarat status</code></label>
+  </div>
+  <details>
+    <summary class="jwb">Lihat kunci</summary>
+    <div class="isi"><p><strong>Jawaban: B.</strong> <code class='inline'>LEFT JOIN</code> mempertahankan bulan kosong. Syarat harus di <code class='inline'>ON</code>: kalau ditaruh di <code class='inline'>WHERE</code>, baris bulan yang tidak punya pesanan ikut terbuang dan bulan kosong hilang lagi.</p></div>
+  </details>
+</article>
+
+<article class="soal pg" data-pg="6" data-benar="C">
+  <p class="tanya"><span class="nomor">PG-6.</span> Seller mencoba mengubah listing milik seller lain. Kode status yang tepat?</p>
+  <div class="opsi">
+    <label><input type="radio" name="pg6" value="A"><span class="huruf">A</span><code class="snip">400, karena permintaannya salah bentuk</code></label>
+    <label><input type="radio" name="pg6" value="B"><span class="huruf">B</span><code class="snip">401, karena belum login</code></label>
+    <label><input type="radio" name="pg6" value="C"><span class="huruf">C</span><code class="snip">403, karena sudah dikenali tetapi tidak berhak</code></label>
+    <label><input type="radio" name="pg6" value="D"><span class="huruf">D</span><code class="snip">404, karena datanya tidak ada</code></label>
+  </div>
+  <details>
+    <summary class="jwb">Lihat kunci</summary>
+    <div class="isi"><p><strong>Jawaban: C.</strong> Sudah login dan datanya ada, tetapi bukan miliknya → <strong>403 Forbidden</strong>. 401 dipakai kalau token tidak ada/tidak sah; 404 kalau barisnya memang tidak ditemukan.</p></div>
+  </details>
+</article>
+
+<article class="soal pg" data-pg="7" data-benar="C">
+  <p class="tanya"><span class="nomor">PG-7.</span> Mana urutan yang benar untuk mencegah kuota terjual dua kali?</p>
+  <div class="opsi">
+    <label><input type="radio" name="pg7" value="A"><span class="huruf">A</span><code class="snip">SELECT biasa, lalu INSERT, lalu cek sisa kuota</code></label>
+    <label><input type="radio" name="pg7" value="B"><span class="huruf">B</span><code class="snip">BEGIN, INSERT, COMMIT, lalu SELECT ... FOR UPDATE</code></label>
+    <label><input type="radio" name="pg7" value="C"><span class="huruf">C</span><code class="snip">BEGIN, SELECT ... FOR UPDATE, cek sisa, INSERT, COMMIT</code></label>
+    <label><input type="radio" name="pg7" value="D"><span class="huruf">D</span><code class="snip">SELECT ... FOR UPDATE di luar transaksi, lalu INSERT</code></label>
+  </div>
+  <details>
+    <summary class="jwb">Lihat kunci</summary>
+    <div class="isi"><p><strong>Jawaban: C.</strong> <code class='inline'>FOR UPDATE</code> mengunci baris listing <em>sebelum</em> sisa kuota dihitung, dan harus berada di dalam transaksi. Tanpa transaksi, kuncinya langsung dilepas sehingga tidak melindungi apa pun.</p></div>
+  </details>
+</article>
+
+<article class="soal pg" data-pg="8" data-benar="B">
+  <p class="tanya"><span class="nomor">PG-8.</span> Endpoint POST berhasil membuat pesanan baru. Jawaban yang tepat?</p>
+  <div class="opsi">
+    <label><input type="radio" name="pg8" value="A"><span class="huruf">A</span><code class="snip">sendSuccess(res, data)</code></label>
+    <label><input type="radio" name="pg8" value="B"><span class="huruf">B</span><code class="snip">sendSuccess(res, data, "Pesanan berhasil dibuat", 201)</code></label>
+    <label><input type="radio" name="pg8" value="C"><span class="huruf">C</span><code class="snip">res.sendStatus(500)</code></label>
+    <label><input type="radio" name="pg8" value="D"><span class="huruf">D</span><code class="snip">res.json(data) tanpa pembungkus</code></label>
+  </div>
+  <details>
+    <summary class="jwb">Lihat kunci</summary>
+    <div class="isi"><p><strong>Jawaban: B.</strong> <strong>201 Created</strong> untuk data yang baru dibuat; 200 untuk membaca data. Argumen keempat <code class='inline'>sendSuccess</code> itulah yang menentukan kodenya.</p></div>
+  </details>
+</article>
+
+<article class="soal pg" data-pg="9" data-benar="B">
+  <p class="tanya"><span class="nomor">PG-9.</span> Di mana <code class='inline'>client.release()</code> harus diletakkan?</p>
+  <div class="opsi">
+    <label><input type="radio" name="pg9" value="A"><span class="huruf">A</span><code class="snip">Setelah COMMIT saja</code></label>
+    <label><input type="radio" name="pg9" value="B"><span class="huruf">B</span><code class="snip">Di dalam &lt;code class='inline'&gt;finally&lt;/code&gt;</code></label>
+    <label><input type="radio" name="pg9" value="C"><span class="huruf">C</span><code class="snip">Tidak perlu, otomatis dikembalikan</code></label>
+    <label><input type="radio" name="pg9" value="D"><span class="huruf">D</span><code class="snip">Di dalam &lt;code class='inline'&gt;catch&lt;/code&gt; saja</code></label>
+  </div>
+  <details>
+    <summary class="jwb">Lihat kunci</summary>
+    <div class="isi"><p><strong>Jawaban: B.</strong> <code class='inline'>finally</code> selalu dijalankan, baik berhasil maupun gagal. Kalau hanya di jalur sukses, setiap galat meninggalkan satu koneksi tergantung — setelah beberapa kali, kolam koneksi habis dan server berhenti melayani.</p></div>
+  </details>
+</article>
+
+<article class="soal pg" data-pg="10" data-benar="C">
+  <p class="tanya"><span class="nomor">PG-10.</span> Login gagal karena email tidak terdaftar ATAU password salah. Pesan yang benar?</p>
+  <div class="opsi">
+    <label><input type="radio" name="pg10" value="A"><span class="huruf">A</span><code class="snip">throw new ApiError(401, "Email tidak terdaftar")</code></label>
+    <label><input type="radio" name="pg10" value="B"><span class="huruf">B</span><code class="snip">throw new ApiError(401, "Password salah")</code></label>
+    <label><input type="radio" name="pg10" value="C"><span class="huruf">C</span><code class="snip">throw new ApiError(401, "Email atau password salah")</code></label>
+    <label><input type="radio" name="pg10" value="D"><span class="huruf">D</span><code class="snip">throw new ApiError(200, "Email atau password salah")</code></label>
+  </div>
+  <details>
+    <summary class="jwb">Lihat kunci</summary>
+    <div class="isi"><p><strong>Jawaban: C.</strong> Pesan disamakan supaya penyerang tidak bisa memastikan email mana yang terdaftar (<em>user enumeration</em>). Kode 200 untuk kegagalan juga salah: itu berarti berhasil.</p></div>
+  </details>
+</article>
+<div class="toolbar">
+  <button id="salin" type="button">Salin semua jawaban</button>
+  <button id="periksa" type="button">Periksa jawaban PG</button>
+  <button id="hapus" type="button" class="kedua">Hapus jawaban</button>
+  <span class="kabar" id="kabar"></span>
+</div>
+
+<div class="nilai">
+  <span id="label-pg">PG dijawab</span><b id="skor-pg">0 / 10</b>
+  <span>Uraian terisi</span><b id="skor-uraian">0 / 20</b>
+</div>
+
+<footer>
+  Sumber kutipan: <code class="inline">backend/src/app.js</code>, <code>middleware/validate.js</code>,
+  <code>controllers/booking.controller.js</code>, <code>controllers/listing.controller.js</code>,
+  <code>controllers/auth.controller.js</code>, <code>controllers/seller.controller.js</code>,
+  <code>db.js</code>, <code>utils/response.js</code>, <code>routes/booking.routes.js</code>,
+  <code>routes/seller.routes.js</code>. Nomor baris menunjuk berkas saat soal ini disusun.
+</footer>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  // Kunci penyimpanan di peramban. Kalau nanti kamu ingin mulai dari kosong,
+  // tekan tombol "Hapus jawaban".
+  var KUNCI = "soal-backend-vita-travel-v1";
+
+  var kotak = Array.prototype.slice.call(document.querySelectorAll("textarea[data-q]"));
+  var daftarPg = Array.prototype.slice.call(document.querySelectorAll("article.pg"));
+  var kabar = document.getElementById("kabar");
+  var skorPg = document.getElementById("skor-pg");
+  var labelPg = document.getElementById("label-pg");
+  var skorUraian = document.getElementById("skor-uraian");
+
+  function simpan(kunci, nilai) {
+    try { localStorage.setItem(KUNCI + "-" + kunci, nilai); } catch (e) { /* mode privat */ }
+  }
+  function baca(kunci) {
+    try { return localStorage.getItem(KUNCI + "-" + kunci) || ""; } catch (e) { return ""; }
+  }
+
+  // ---- pulihkan jawaban yang sudah pernah diketik ----
+  kotak.forEach(function (el) {
+    var nomor = el.getAttribute("data-q");
+    el.value = baca("q" + nomor);
+    el.addEventListener("input", function () {
+      simpan("q" + nomor, el.value);
+      var tanda = document.querySelector('[data-simpan="' + nomor + '"]');
+      if (tanda) tanda.textContent = el.value.trim() ? "tersimpan" : "";
+      hitung();
+    });
+    var tanda = document.querySelector('[data-simpan="' + nomor + '"]');
+    if (tanda && el.value.trim()) tanda.textContent = "tersimpan";
+  });
+
+  // ---- pilihan ganda: pulihkan dan simpan (TANPA membuka jawaban) ----
+  // PENTING: jawaban TIDAK ditandai saat memilih. Kalau ditandai langsung, kamu
+  // bisa mencoba semua pilihan sampai berwarna hijau — dan hasilnya menjadi palsu.
+  // Penandaan hanya dijalankan setelah kamu menekan "Periksa jawaban PG".
+  daftarPg.forEach(function (artikel) {
+    var nomor = artikel.getAttribute("data-pg");
+    var terpilih = baca("pg" + nomor);
+    if (terpilih) {
+      var r = artikel.querySelector('input[value="' + terpilih + '"]');
+      if (r) r.checked = true;
+    }
+    artikel.querySelectorAll("input[type=radio]").forEach(function (radio) {
+      radio.addEventListener("change", function () {
+        simpan("pg" + nomor, radio.value);
+        bersihkanTanda(artikel);   // hapus warna lama kalau sudah pernah diperiksa
+        hitungTerisi();
+      });
+    });
+  });
+
+  // Hapus warna dan tanda centang/silang dari satu artikel.
+  function bersihkanTanda(artikel) {
+    artikel.querySelectorAll("label").forEach(function (label) {
+      label.classList.remove("benar", "salah");
+      var t = label.querySelector(".tanda");
+      if (t) t.remove();
+    });
+  }
+
+  // Tandai satu artikel: hijau untuk yang benar, merah untuk yang salah.
+  function tandai(artikel, benar) {
+    bersihkanTanda(artikel);
+    var terpilih = artikel.querySelector("input[type=radio]:checked");
+    if (!terpilih) return;
+
+    var labelTerpilih = terpilih.closest("label");
+    if (terpilih.value === benar) {
+      labelTerpilih.classList.add("benar");
+      sisipTanda(labelTerpilih, "\u2713");
+    } else {
+      labelTerpilih.classList.add("salah");
+      sisipTanda(labelTerpilih, "\u2717");
+      var labelBenar = artikel.querySelector('input[value="' + benar + '"]');
+      if (labelBenar) {
+        labelBenar.closest("label").classList.add("benar");
+        sisipTanda(labelBenar.closest("label"), "\u2713");
+      }
+    }
+  }
+  function sisipTanda(label, huruf) {
+    var s = document.createElement("span");
+    s.className = "tanda";
+    s.textContent = huruf;
+    label.appendChild(s);
+  }
+
+  // ---- skor: hanya PG terisi dihitung sebelum diperiksa ----
+  // Skor PG yang BENAR sengaja tidak ditampilkan sebelum "Periksa jawaban PG"
+  // ditekan, supaya kamu tidak bisa menyetel jawaban sampai angkanya penuh.
+  var sudahDiperiksa = false;
+
+  function hitungTerisi() {
+    var terisi = 0;
+    kotak.forEach(function (el) {
+      if (el.value.trim().length >= 15) terisi += 1;
+    });
+    skorUraian.textContent = terisi + " / " + kotak.length;
+
+    if (!sudahDiperiksa) {
+      // Sebelum diperiksa, yang boleh ditampilkan hanya JUMLAH YANG DIJAWAB.
+      // Menampilkan jumlah benar di sini sama saja membocorkan kunci: kamu bisa
+      // mengganti pilihan sampai angkanya penuh tanpa memahami soalnya.
+      var dijawab = 0;
+      daftarPg.forEach(function (artikel) {
+        if (artikel.querySelector("input[type=radio]:checked")) dijawab += 1;
+      });
+      labelPg.textContent = "PG dijawab";
+      skorPg.textContent = dijawab + " / " + daftarPg.length;
+    }
+  }
+
+  document.getElementById("periksa").addEventListener("click", function () {
+    var benar = 0;
+    daftarPg.forEach(function (artikel) {
+      tandai(artikel, artikel.getAttribute("data-benar"));
+      var p = artikel.querySelector("input[type=radio]:checked");
+      if (p && p.value === artikel.getAttribute("data-benar")) benar += 1;
+    });
+    sudahDiperiksa = true;
+    labelPg.textContent = "PG benar";
+    skorPg.textContent = benar + " / " + daftarPg.length;
+    pesan("Sudah diperiksa. Sekarang buka kunci di soal yang salah.");
+    hitungTerisi();
+  });
+
+  // Fungsi lama dipertahankan namanya supaya pemanggil lain tidak perlu diubah.
+  function hitung() { hitungTerisi(); }
+
+  // ---- salin semua jawaban jadi satu teks ----
+  document.getElementById("salin").addEventListener("click", function () {
+    var baris = ["JAWABAN SOAL BACKEND VITA TRAVEL", ""];
+    baris.push("== PILIHAN GANDA ==");
+    daftarPg.forEach(function (artikel) {
+      var p = artikel.querySelector("input[type=radio]:checked");
+      baris.push("PG-" + artikel.getAttribute("data-pg") + ": " + (p ? p.value : "(kosong)"));
+    });
+    baris.push("", "== URAIAN ==");
+    kotak.forEach(function (el) {
+      baris.push(el.getAttribute("data-q") + ". " + (el.value.trim() || "(kosong)"));
+    });
+    var teks = baris.join("\n");
+
+    function berhasil() { pesan("Tersalin. Tempel di chat."); }
+    function manual() {
+      var ta = document.createElement("textarea");
+      ta.value = teks;
+      ta.style.cssText = "position:fixed;left:-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); berhasil(); }
+      catch (e) { pesan("Gagal menyalin otomatis, salin manual dari kotak di bawah."); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(teks).then(berhasil).catch(manual);
+    } else {
+      manual();
+    }
+  });
+
+  // ---- hapus semua jawaban ----
+  document.getElementById("hapus").addEventListener("click", function () {
+    if (!window.confirm("Hapus semua jawaban yang tersimpan di peramban ini?")) return;
+    try {
+      Object.keys(localStorage)
+        .filter(function (k) { return k.indexOf(KUNCI) === 0; })
+        .forEach(function (k) { localStorage.removeItem(k); });
+    } catch (e) { /* abaikan */ }
+    window.location.reload();
+  });
+
+  function pesan(teks) {
+    kabar.textContent = teks;
+    window.setTimeout(function () { kabar.textContent = ""; }, 5000);
+  }
+
+  hitung();
+})();
+</script>
+</body>
+</html>

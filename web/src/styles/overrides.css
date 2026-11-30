@@ -1,9 +1,41 @@
+/*
+  ====================================================================
+  FILE: overrides.css
+  UNTUK APA : "Tambalan" kecil yang harus menang atas CSS lainnya. Isinya hanya dua aturan
+    tinggi baris (line-height) untuk teks hak cipta di footer dan untuk judul .h4 di ponsel.
+  DIPAKAI DI : di-import PALING AKHIR oleh src/main.jsx (sesudah app.css). Kelas yang
+    diatur dipakai di src/components/layout/Footer.jsx (.footer__copy dan .button-sm) dan
+    di beberapa komponen yang memakai class h4 (mis. RetreatCard.jsx).
+  ALUR SINGKAT : browser membaca CSS dari atas ke bawah. Kalau dua aturan menarget elemen
+    yang sama dengan "kekuatan" (specificity) yang sama, aturan yang muncul PALING AKHIR
+    menang. Karena file ini dimuat terakhir, aturan di sini menimpa aturan yang sama di
+    webflow-shared.css dan app.css, tanpa perlu mengubah file-file itu (yang tidak boleh
+    diformat/diutak-atik karena hasil ekspor Webflow).
+  ====================================================================
+*/
 /* Page-level tweaks that must load after app.css. */
+/*
+  .footer__copy .button-sm = elemen berkelas .button-sm yang berada DI DALAM elemen
+  berkelas .footer__copy (spasi = "di dalam"). Di Footer.jsx ini adalah teks
+  "All Rights Reserved. Vita Travel, 2026" di bagian bawah footer.
+  line-height: 125% = tinggi satu baris teks adalah 125% (1,25 kali) ukuran hurufnya.
+  Catatan: aturan yang sama persis juga ada di app.css, jadi di sini sifatnya pengulangan.
+*/
 .footer__copy .button-sm {
   line-height: 125%;
 }
 
+/*
+  @media = media query, yaitu aturan bersyarat: isi di dalam kurung kurawal hanya berlaku
+  kalau kondisinya terpenuhi. "screen" = hanya untuk tampilan layar (bukan cetak).
+  (max-width: 479px) = lebar jendela paling besar 479px, yaitu ukuran ponsel.
+*/
 @media screen and (max-width: 479px) {
+  /*
+    .h4 = class untuk gaya judul tingkat 4 (dipakai mis. oleh judul kartu di
+    RetreatCard.jsx). Di ponsel, tinggi barisnya dibuat 125%. Berlaku untuk SEMUA elemen .h4
+    (di app.css ada versi yang lebih sempit: hanya .h4 di dalam .footer__copy .button-sm).
+  */
   .h4 {
     line-height: 125%;
   }

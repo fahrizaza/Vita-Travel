@@ -1,13 +1,61 @@
+/*
+  ====================================================================
+  FILE: webflow-shared.css
+  UNTUK APA : Ini file CSS "warisan" dari Webflow. Dulu website Vita Travel
+  dibuat di Webflow (alat desain website tanpa coding), lalu diekspor
+  dan ditulis ulang menjadi React. Hasil ekspor CSS-nya disimpan di sini
+  supaya tampilan lama tidak berubah.
+  DIPAKAI DI : Di-import paling PERTAMA di src/main.jsx, sebelum inter.css,
+  fluid-typography.css, app.css, dan overrides.css. Urutan ini penting:
+  CSS yang ditulis belakangan menang kalau selector-nya sama kuat,
+  jadi file ini jadi "dasar" dan file lain boleh menimpanya.
+  ISI FILE (dari atas ke bawah):
+  1. Reset/normalize : membuat tampilan dasar semua browser seragam.
+  2. Kelas "w-..." : kelas utilitas bawaan Webflow (tombol, form, grid
+  baris dan kolom, slider, dropdown, dan lain-lain).
+  3. Variabel warna di :root (setelah semua kelas "w-...").
+  4. Kelas buatan sendiri di Webflow (header, footer, hero, dan seterusnya)
+  beserta media query untuk layar kecil.
+  CATATAN : Teks komentar di file ini ditambahkan belakangan sebagai bahan
+  belajar. Kode CSS aslinya tidak diubah.
+  ====================================================================
+*/
+/*
+  BAGIAN 1: RESET / NORMALIZE
+  Reset itu "membersihkan" gaya bawaan browser. Setiap browser (Chrome,
+  Safari, Firefox) punya gaya bawaan sendiri yang sedikit berbeda, misalnya
+  jarak di sekeliling body atau ukuran judul. Kalau tidak diseragamkan,
+  website bisa tampak beda di tiap browser. Aturan-aturan di bagian ini,
+  sampai sebelum @font-face, adalah normalize bawaan Webflow.
+
+  Aturan di bawah untuk elemen html:
+  - -webkit-text-size-adjust: 100% mencegah Safari di iPhone memperbesar
+  teks sendiri saat layar diputar. (-webkit- dan -ms- adalah awalan
+  vendor, yaitu versi khusus browser tertentu.)
+  - font-family: sans-serif memakai huruf tanpa kaki sebagai cadangan.
+  (Nanti font ini ditimpa lagi oleh aturan lain di bawah.)
+*/
 html {
   -webkit-text-size-adjust: 100%;
   -ms-text-size-adjust: 100%;
   font-family: sans-serif;
 }
 
+/*
+  Elemen body punya jarak luar (margin) bawaan sekitar 8px. margin: 0
+  membuang jarak itu supaya isi halaman menempel ke tepi layar.
+*/
 body {
   margin: 0;
 }
 
+/*
+  Elemen-elemen "struktur" HTML5 ini (article, nav, section, dan lain-lain)
+  dipaksa display: block. display menentukan cara sebuah elemen tampil.
+  block artinya elemen memakai satu baris penuh dan elemen berikutnya
+  turun ke bawahnya. Aturan ini ada karena browser lama belum mengenal
+  elemen HTML5 dan menganggapnya inline (sejajar dalam satu baris).
+*/
 article,
 aside,
 details,
@@ -24,6 +72,12 @@ summary {
   display: block;
 }
 
+/*
+  audio, canvas, progress, video diberi display: inline-block, yaitu tampil
+  sejajar seperti teks tetapi bisa diatur lebar dan tingginya.
+  vertical-align: baseline mengatur posisi tegaknya sejajar dengan garis
+  dasar teks di sebelahnya.
+*/
 audio,
 canvas,
 progress,
@@ -32,25 +86,51 @@ video {
   display: inline-block;
 }
 
+/*
+  Pemutar audio yang tidak punya atribut controls (tombol putar) disembunyikan
+  sepenuhnya: tingginya 0 dan display: none (elemen tidak digambar sama
+  sekali dan tidak memakan tempat). Selector [controls] di dalam :not(...)
+  artinya "elemen yang TIDAK punya atribut controls".
+*/
 audio:not([controls]) {
   height: 0;
   display: none;
 }
 
+/*
+  Elemen yang memakai atribut hidden dan elemen template tidak ditampilkan.
+  Selector [hidden] memilih elemen berdasarkan atribut HTML-nya.
+*/
 [hidden],
 template {
   display: none;
 }
 
+/*
+  Link (a) diberi background transparan. Warna #0000 adalah hex 4 digit:
+  tiga digit pertama warna (hitam) dan digit keempat transparansi (0 =
+  bening penuh). Jadi #0000 artinya "tanpa warna latar".
+*/
 a {
   background-color: #0000;
 }
 
+/*
+  a:active dan a:hover memakai pseudo-class. Pseudo-class adalah "keadaan"
+  sebuah elemen: :hover = sedang ditunjuk mouse, :active = sedang ditekan.
+  outline: 0 menghilangkan garis tepi fokus pada link saat keadaan itu.
+*/
 a:active,
 a:hover {
   outline: 0;
 }
 
+/*
+  Aturan kecil untuk elemen teks:
+  - abbr[title] diberi garis bawah titik-titik (dotted) sebagai penanda singkatan.
+  - b dan strong ditebalkan (font-weight: bold).
+  - dfn dimiringkan (font-style: italic).
+*/
 abbr[title] {
   border-bottom: 1px dotted;
 }
@@ -64,20 +144,39 @@ dfn {
   font-style: italic;
 }
 
+/*
+  h1 (judul terbesar): margin 0.67em 0 artinya jarak atas-bawah 0.67 kali
+  ukuran font (em = satuan relatif terhadap ukuran font elemen itu),
+  jarak kiri-kanan 0. font-size: 2em berarti dua kali ukuran font induknya.
+  Nanti ukuran judul ini ditimpa lagi di bagian gaya dasar judul h1 sampai h6
+  yang ada lebih bawah.
+*/
 h1 {
   margin: 0.67em 0;
   font-size: 2em;
 }
 
+/*
+  Elemen mark (teks yang disorot) diberi teks hitam di atas latar kuning.
+  Warna #ff0 adalah singkatan hex dari #ffff00 (kuning).
+*/
 mark {
   color: #000;
   background: #ff0;
 }
 
+/* small diberi ukuran 80% dari ukuran teks induknya. */
 small {
   font-size: 80%;
 }
 
+/*
+  sub (subskrip, tulisan kecil di bawah) dan sup (superskrip, tulisan kecil
+  di atas) memakai position: relative. Artinya elemen tetap di tempat
+  asalnya, tetapi boleh digeser dengan top/bottom dari posisi aslinya.
+  line-height: 0 membuat tinggi barisnya nol supaya kedua elemen ini tidak
+  membuat jarak antarbaris melebar.
+*/
 sub,
 sup {
   vertical-align: baseline;
@@ -86,6 +185,7 @@ sup {
   position: relative;
 }
 
+/* sup digeser ke atas (top: -0.5em), sub digeser ke bawah (bottom: -0.25em). */
 sup {
   top: -0.5em;
 }
@@ -94,6 +194,13 @@ sub {
   bottom: -0.25em;
 }
 
+/*
+  Beberapa aturan pembersih untuk media dan blok kode:
+  - img: border: 0 membuang garis tepi pada gambar.
+  - svg (selain elemen root): overflow: hidden memotong bagian yang keluar kotak.
+  - hr: box-sizing: content-box dan height: 0.
+  - pre: overflow: auto memunculkan scroll bar kalau isi lebih lebar dari kotak.
+*/
 img {
   border: 0;
 }
@@ -111,6 +218,10 @@ pre {
   overflow: auto;
 }
 
+/*
+  Elemen code, kbd, pre, samp (tampilan kode) memakai font monospace
+  (lebar tiap huruf sama) dengan ukuran 1em.
+*/
 code,
 kbd,
 pre,
@@ -119,6 +230,12 @@ samp {
   font-size: 1em;
 }
 
+/*
+  Elemen form (button, input, optgroup, select, textarea) memakai
+  color: inherit dan font: inherit. inherit artinya "ikut nilai dari
+  induknya", jadi tombol dan kolom isian tidak lagi memakai font sistem
+  sendiri, tetapi mengikuti font halaman. margin: 0 membuang jarak bawaan.
+*/
 button,
 input,
 optgroup,
@@ -129,15 +246,26 @@ textarea {
   margin: 0;
 }
 
+/* button: overflow: visible membuat isi yang melebihi kotak tetap terlihat. */
 button {
   overflow: visible;
 }
 
+/*
+  button dan select: text-transform: none membatalkan huruf besar otomatis
+  yang kadang dipasang browser pada tombol.
+*/
 button,
 select {
   text-transform: none;
 }
 
+/*
+  Tombol dan input bertipe button/reset: cursor: pointer mengubah kursor
+  mouse menjadi tangan penunjuk saat diarahkan ke tombol.
+  -webkit-appearance: button membuat tampilannya mengikuti gaya tombol
+  bawaan browser (properti dengan awalan vendor).
+*/
 button,
 html input[type="button"],
 input[type="reset"] {
@@ -145,32 +273,57 @@ input[type="reset"] {
   cursor: pointer;
 }
 
+/*
+  Tombol yang punya atribut disabled (nonaktif) kembali memakai kursor biasa
+  (cursor: default), supaya tidak tampak bisa diklik.
+*/
 button[disabled],
 html input[disabled] {
   cursor: default;
 }
 
+/*
+  Pseudo-element ::-moz-focus-inner khusus Firefox, yaitu bagian dalam tombol
+  yang memberi garis titik-titik saat fokus. border dan padding dinolkan
+  supaya garis itu hilang.
+*/
 button::-moz-focus-inner,
 input::-moz-focus-inner {
   border: 0;
   padding: 0;
 }
 
+/* input: line-height: normal memakai tinggi baris bawaan browser. */
 input {
   line-height: normal;
 }
 
+/*
+  Checkbox dan radio button: box-sizing: border-box artinya lebar dan tinggi
+  sudah termasuk padding dan border (jadi ukuran akhirnya lebih mudah
+  dihitung). padding: 0 membuang isian dalam bawaan.
+*/
 input[type="checkbox"],
 input[type="radio"] {
   box-sizing: border-box;
   padding: 0;
 }
 
+/*
+  Tombol panah naik-turun pada input angka (spin button) di Chrome/Safari
+  diberi height: auto supaya tingginya mengikuti kolom isian.
+*/
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {
   height: auto;
 }
 
+/*
+  input bertipe search: -webkit-appearance: none membuang tampilan khusus
+  kolom pencarian dari Safari/Chrome (sudut membulat, ikon kaca pembesar).
+  Dua aturan setelahnya menyembunyikan tombol silang (x) dan hiasan di dalam
+  kolom pencarian dengan cara yang sama.
+*/
 input[type="search"] {
   -webkit-appearance: none;
 }
@@ -180,11 +333,16 @@ input[type="search"]::-webkit-search-decoration {
   -webkit-appearance: none;
 }
 
+/* legend (judul kelompok isian dalam fieldset) tanpa garis tepi dan padding. */
 legend {
   border: 0;
   padding: 0;
 }
 
+/*
+  textarea: overflow: auto menampilkan scroll bar hanya kalau teks panjang.
+  Lalu optgroup (judul kelompok dalam dropdown) ditebalkan.
+*/
 textarea {
   overflow: auto;
 }
@@ -193,6 +351,11 @@ optgroup {
   font-weight: bold;
 }
 
+/*
+  Tabel: border-collapse: collapse menyatukan garis tepi antar sel menjadi
+  satu garis (bukan dua garis berdampingan). border-spacing: 0 membuang
+  jarak antar sel. Sel td dan th juga dibuang padding bawaannya.
+*/
 table {
   border-collapse: collapse;
   border-spacing: 0;
@@ -203,6 +366,16 @@ th {
   padding: 0;
 }
 
+/*
+  @font-face memperkenalkan font baru ke browser. Di sini namanya
+  "webflow-icons", yaitu font yang isinya GAMBAR IKON (panah slider, ikon
+  menu, dan lain-lain), bukan huruf. src: url(data:...base64,...) berarti
+  file font disisipkan LANGSUNG ke dalam CSS sebagai teks panjang berkode
+  base64 (inilah baris sangat panjang di bawah). Dengan cara ini tidak perlu
+  mengunduh file font terpisah. format("truetype") memberi tahu jenis
+  filenya. font-weight dan font-style normal artinya font ini hanya punya
+  satu gaya.
+*/
 @font-face {
   font-family: webflow-icons;
   src: url("data:application/x-font-ttf;charset=utf-8;base64,AAEAAAALAIAAAwAwT1MvMg8SBiUAAAC8AAAAYGNtYXDpP+a4AAABHAAAAFxnYXNwAAAAEAAAAXgAAAAIZ2x5ZmhS2XEAAAGAAAADHGhlYWQTFw3HAAAEnAAAADZoaGVhCXYFgQAABNQAAAAkaG10eCe4A1oAAAT4AAAAMGxvY2EDtALGAAAFKAAAABptYXhwABAAPgAABUQAAAAgbmFtZSoCsMsAAAVkAAABznBvc3QAAwAAAAAHNAAAACAAAwP4AZAABQAAApkCzAAAAI8CmQLMAAAB6wAzAQkAAAAAAAAAAAAAAAAAAAABEAAAAAAAAAAAAAAAAAAAAABAAADpAwPA/8AAQAPAAEAAAAABAAAAAAAAAAAAAAAgAAAAAAADAAAAAwAAABwAAQADAAAAHAADAAEAAAAcAAQAQAAAAAwACAACAAQAAQAg5gPpA//9//8AAAAAACDmAOkA//3//wAB/+MaBBcIAAMAAQAAAAAAAAAAAAAAAAABAAH//wAPAAEAAAAAAAAAAAACAAA3OQEAAAAAAQAAAAAAAAAAAAIAADc5AQAAAAABAAAAAAAAAAAAAgAANzkBAAAAAAEBIAAAAyADgAAFAAAJAQcJARcDIP5AQAGA/oBAAcABwED+gP6AQAABAOAAAALgA4AABQAAEwEXCQEH4AHAQP6AAYBAAcABwED+gP6AQAAAAwDAAOADQALAAA8AHwAvAAABISIGHQEUFjMhMjY9ATQmByEiBh0BFBYzITI2PQE0JgchIgYdARQWMyEyNj0BNCYDIP3ADRMTDQJADRMTDf3ADRMTDQJADRMTDf3ADRMTDQJADRMTAsATDSANExMNIA0TwBMNIA0TEw0gDRPAEw0gDRMTDSANEwAAAAABAJ0AtAOBApUABQAACQIHCQEDJP7r/upcAXEBcgKU/usBFVz+fAGEAAAAAAL//f+9BAMDwwAEAAkAABcBJwEXAwE3AQdpA5ps/GZsbAOabPxmbEMDmmz8ZmwDmvxmbAOabAAAAgAA/8AEAAPAAB0AOwAABSInLgEnJjU0Nz4BNzYzMTIXHgEXFhUUBw4BBwYjNTI3PgE3NjU0Jy4BJyYjMSIHDgEHBhUUFx4BFxYzAgBqXV6LKCgoKIteXWpqXV6LKCgoKIteXWpVSktvICEhIG9LSlVVSktvICEhIG9LSlVAKCiLXl1qal1eiygoKCiLXl1qal1eiygoZiEgb0tKVVVKS28gISEgb0tKVVVKS28gIQABAAABwAIAA8AAEgAAEzQ3PgE3NjMxFSIHDgEHBhUxIwAoKIteXWpVSktvICFmAcBqXV6LKChmISBvS0pVAAAAAgAA/8AFtgPAADIAOgAAARYXHgEXFhUUBw4BBwYHIxUhIicuAScmNTQ3PgE3NjMxOAExNDc+ATc2MzIXHgEXFhcVATMJATMVMzUEjD83NlAXFxYXTjU1PQL8kz01Nk8XFxcXTzY1PSIjd1BQWlJJSXInJw3+mdv+2/7c25MCUQYcHFg5OUA/ODlXHBwIAhcXTzY1PTw1Nk8XF1tQUHcjIhwcYUNDTgL+3QFt/pOTkwABAAAAAQAAmM7nP18PPPUACwQAAAAAANciZKUAAAAA1yJkpf/9/70FtgPDAAAACAACAAAAAAAAAAEAAAPA/8AAAAW3//3//QW2AAEAAAAAAAAAAAAAAAAAAAAMBAAAAAAAAAAAAAAAAgAAAAQAASAEAADgBAAAwAQAAJ0EAP/9BAAAAAQAAAAFtwAAAAAAAAAKABQAHgAyAEYAjACiAL4BFgE2AY4AAAABAAAADAA8AAMAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAADgCuAAEAAAAAAAEADQAAAAEAAAAAAAIABwCWAAEAAAAAAAMADQBIAAEAAAAAAAQADQCrAAEAAAAAAAUACwAnAAEAAAAAAAYADQBvAAEAAAAAAAoAGgDSAAMAAQQJAAEAGgANAAMAAQQJAAIADgCdAAMAAQQJAAMAGgBVAAMAAQQJAAQAGgC4AAMAAQQJAAUAFgAyAAMAAQQJAAYAGgB8AAMAAQQJAAoANADsd2ViZmxvdy1pY29ucwB3AGUAYgBmAGwAbwB3AC0AaQBjAG8AbgBzVmVyc2lvbiAxLjAAVgBlAHIAcwBpAG8AbgAgADEALgAwd2ViZmxvdy1pY29ucwB3AGUAYgBmAGwAbwB3AC0AaQBjAG8AbgBzd2ViZmxvdy1pY29ucwB3AGUAYgBmAGwAbwB3AC0AaQBjAG8AbgBzUmVndWxhcgBSAGUAZwB1AGwAYQByd2ViZmxvdy1pY29ucwB3AGUAYgBmAGwAbwB3AC0AaQBjAG8AbgBzRm9udCBnZW5lcmF0ZWQgYnkgSWNvTW9vbi4ARgBvAG4AdAAgAGcAZQBuAGUAcgBhAHQAZQBkACAAYgB5ACAASQBjAG8ATQBvAG8AbgAuAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==")
@@ -211,6 +384,18 @@ th {
   font-style: normal;
 }
 
+/*
+  Selector atribut [class^="w-icon-"] berarti "elemen yang nilai class-nya
+  DIAWALI w-icon-". Selector [class*=" w-icon-"] berarti "class-nya
+  MENGANDUNG kata w-icon- di tengah (didahului spasi)". Jadi semua elemen
+  yang kelas ikonnya berawalan w-icon- akan memakai font ikon tadi:
+  font-family: webflow-icons !important. Kata !important memaksa aturan ini
+  menang atas aturan lain (sebaiknya jangan terlalu sering dipakai).
+  Properti lain di sini hanya merapikan tampilan ikon: speak: none
+  (properti lama untuk pembaca layar), -webkit-font-smoothing dan
+  -moz-osx-font-smoothing (penghalus huruf di Mac), line-height: 1
+  (tinggi baris sama dengan ukuran huruf), text-transform: none, dan lain-lain.
+*/
 [class^="w-icon-"],
 [class*=" w-icon-"] {
   speak: none;
@@ -224,6 +409,13 @@ th {
   font-family: webflow-icons !important;
 }
 
+/*
+  Pseudo-element :before ("sebelum isi elemen") menyisipkan konten palsu
+  lewat properti content. Di bawah ini setiap ikon memakai content yang
+  berisi satu karakter khusus dari font ikon di atas (tampak kosong di
+  editor karena karakternya bukan huruf biasa). Hasilnya: slider panah
+  kanan/kiri, ikon menu, panah dropdown, serta ikon hapus/unggah file.
+*/
 .w-icon-slider-right:before {
   content: "";
 }
@@ -249,14 +441,32 @@ th {
   content: "";
 }
 
+/*
+  BAGIAN 2: PENGATURAN DASAR HALAMAN DAN KELAS "w-..." BAWAAN WEBFLOW
+
+  Selector * (bintang) berarti "semua elemen". box-sizing: border-box
+  membuat lebar/tinggi elemen sudah TERMASUK padding dan border. Tanpa ini,
+  elemen lebar 100% yang diberi padding akan melebihi layar. Hampir semua
+  website modern memakai aturan ini.
+*/
 * {
   box-sizing: border-box;
 }
 
+/*
+  Elemen html dibuat setinggi layar (height: 100%) supaya body bisa memakai
+  min-height: 100% di bawah.
+*/
 html {
   height: 100%;
 }
 
+/*
+  Gaya dasar body: teks abu gelap (#333), latar putih (#fff), tinggi minimal
+  seluruh layar (min-height), font Arial 14px, dan jarak antarbaris 20px
+  (line-height). Nanti sebagian ditimpa oleh file CSS lain, misalnya font
+  Inter dari inter.css.
+*/
 body {
   color: #333;
   background-color: #fff;
@@ -267,16 +477,38 @@ body {
   line-height: 20px;
 }
 
+/*
+  Gambar: max-width: 100% membuat gambar tidak pernah lebih lebar dari
+  wadahnya (supaya ikut mengecil di layar kecil). vertical-align: middle
+  menyejajarkan gambar di tengah baris teks. display: inline-block membuatnya
+  bisa diatur ukurannya tetapi tetap sejajar teks.
+*/
 img {
   vertical-align: middle;
   max-width: 100%;
   display: inline-block;
 }
 
+/*
+  html.w-mod-touch artinya elemen html yang punya class w-mod-touch.
+  Kelas itu ditambahkan oleh script kecil di index.html kalau perangkatnya
+  layar sentuh. Selector "html.w-mod-touch *" memilih semua elemen di dalamnya.
+  background-attachment: scroll membatalkan efek latar tetap (fixed) karena
+  efek itu sering bermasalah di HP.
+*/
 html.w-mod-touch * {
   background-attachment: scroll !important;
 }
 
+/*
+  KELAS UTILITAS "w-...": kelas siap pakai dari Webflow.
+  Awalan "w-" menandakan kelas bawaan Webflow, berbeda dengan kelas buatan
+  sendiri. Kelas utilitas dipasang lewat className di JSX. Contoh pemakaian
+  yang terkonfirmasi di proyek ini: "w-inline-block" di Button.jsx dan
+  Header.jsx.
+  Di bawah: w-block membuat elemen tampil sebagai blok (display: block),
+  w-inline-block membuatnya inline-block dengan lebar maksimal 100%.
+*/
 .w-block {
   display: block;
 }
@@ -286,6 +518,16 @@ html.w-mod-touch * {
   display: inline-block;
 }
 
+/*
+  Clearfix (pembersih float). Kotak yang isinya float (mengambang) bisa
+  "runtuh" karena tinggi induknya jadi nol. Dua pseudo-element :before dan
+  :after dipasang dengan display: table dan content spasi supaya induk
+  tetap membungkus anaknya. Aturan :after memakai clear: both agar elemen
+  tersebut berada di bawah semua float. grid-area: 1 / 1 / 2 / 2 meletakkan
+  kedua pseudo-element di sel pertama jika induknya memakai grid (kemungkinan
+  supaya tidak membuat baris atau kolom baru). Pola yang sama berulang di .w-embed,
+  .w-radio, .w-container, dan .w-row di bawah.
+*/
 .w-clearfix:before,
 .w-clearfix:after {
   content: " ";
@@ -297,10 +539,17 @@ html.w-mod-touch * {
   clear: both;
 }
 
+/* w-hidden menyembunyikan elemen (display: none). */
 .w-hidden {
   display: none;
 }
 
+/*
+  w-button: gaya tombol standar Webflow. Teks putih, latar biru (#3898ec),
+  tanpa garis tepi, padding 9px atas-bawah dan 15px kiri-kanan (padding =
+  jarak antara isi dan tepi kotak), tanpa garis bawah (text-decoration: none).
+  Terkonfirmasi dipakai di CookieBanner.jsx pada tombol tutup banner.
+*/
 .w-button {
   color: #fff;
   line-height: inherit;
@@ -313,14 +562,26 @@ html.w-mod-touch * {
   display: inline-block;
 }
 
+/* Input yang berkelas w-button memakai tampilan tombol bawaan browser. */
 input.w-button {
   -webkit-appearance: button;
 }
 
+/*
+  Selector html[data-w-dynpage] [data-w-cloak] khusus halaman dinamis
+  Webflow (CMS): pada elemen bertanda data-w-cloak, warna teksnya dibuat
+  transparan (#0000 = bening penuh) dan dipaksa dengan !important.
+*/
 html[data-w-dynpage] [data-w-cloak] {
   color: #0000 !important;
 }
 
+/*
+  Gaya untuk blok kode bawaan Webflow. margin: unset mengembalikan nilai
+  margin ke bawaan awal. all: inherit pada code mewarisi semua properti dari
+  induknya. display: block pada span di dalam code menampilkan tiap baris
+  kode sebagai blok sendiri.
+*/
 .w-code-block {
   margin: unset;
 }
@@ -333,10 +594,26 @@ pre.w-code-block code > span {
   display: block !important;
 }
 
+/*
+  w-optimization memakai display: contents: elemen ini "menghilang" dari
+  tata letak, tetapi anak-anaknya tetap tampil seolah langsung menjadi
+  anak dari induknya.
+*/
 .w-optimization {
   display: contents;
 }
 
+/*
+  Lencana "Made in Webflow" (w-webflow-badge). Aturan pertama mengosongkan
+  (unset) hampir semua properti supaya tidak terpengaruh gaya lain. Aturan
+  berikutnya memasang gaya khusus yang dipaksa dengan !important: position: fixed
+  menempelkannya di layar (tidak ikut scroll), inset: auto 12px 12px auto
+  menaruhnya 12px dari bawah dan kanan layar (inset = singkatan top, right,
+  bottom, left), z-index: 2147483647 menaruhnya di lapisan paling atas
+  (z-index = urutan tumpukan elemen; angka lebih besar tampil di depan),
+  box-shadow memberi bayangan tipis. Kelas lencana ini tidak
+  ditemukan dipakai di komponen React proyek ini.
+*/
 .w-webflow-badge,
 .w-webflow-badge > img {
   box-sizing: unset;
@@ -422,6 +699,13 @@ pre.w-code-block code > span {
   display: inline-block !important;
 }
 
+/*
+  Gaya dasar judul h1 sampai h6. Aturan gabungan memberi jarak bawah 10px dan
+  huruf tebal. Setelah itu tiap tingkat punya ukuran font dan tinggi baris
+  sendiri: h1 38px, h2 32px, h3 24px, h4 18px, h5 14px, h6 12px.
+  Ukuran ini bisa ditimpa lagi oleh aturan di file CSS yang di-import
+  sesudahnya (urutannya ada di src/main.jsx).
+*/
 h1,
 h2,
 h3,
@@ -468,6 +752,13 @@ h6 {
   line-height: 18px;
 }
 
+/*
+  Paragraf (p) tanpa jarak atas dan jarak bawah 10px.
+  Kutipan (blockquote) diberi garis di kiri 5px berwarna abu (border-left)
+  dan font 18px. figure dan figcaption (gambar beserta keterangannya)
+  diatur jaraknya dan teks keterangan dirata-tengah.
+  Daftar ul/ol diberi padding-left 40px (ruang untuk titik atau nomor).
+*/
 p {
   margin-top: 0;
   margin-bottom: 10px;
@@ -497,11 +788,17 @@ ol {
   padding-left: 40px;
 }
 
+/* w-list-unstyled: daftar tanpa titik dan tanpa indentasi (list-style: none). */
 .w-list-unstyled {
   padding-left: 0;
   list-style: none;
 }
 
+/*
+  w-embed: wadah untuk kode HTML yang disisipkan (misalnya SVG). Dipakai di
+  Button.jsx, Header.jsx, Footer.jsx, dan ContactPanel.jsx. Pseudo-element
+  clearfix yang sama seperti di atas.
+*/
 .w-embed:before,
 .w-embed:after {
   content: " ";
@@ -513,6 +810,11 @@ ol {
   clear: both;
 }
 
+/*
+  w-video: wadah video. position: relative membuat anak yang memakai
+  position: absolute menempel pada kotak ini. Di dalamnya iframe/object/embed
+  dibuat memenuhi kotak (absolute, top: 0, left: 0, lebar dan tinggi 100%).
+*/
 .w-video {
   width: 100%;
   padding: 0;
@@ -530,6 +832,11 @@ ol {
   left: 0;
 }
 
+/*
+  fieldset (kelompok isian form) dibuang garis tepi, margin, dan paddingnya.
+  button dan input bertipe button/reset: kursor tangan, tampilan tombol bawaan,
+  tanpa garis tepi.
+*/
 fieldset {
   border: 0;
   margin: 0;
@@ -544,6 +851,13 @@ button,
   border: 0;
 }
 
+/*
+  BAGIAN FORM BAWAAN WEBFLOW
+  w-form: pembungkus form (dipakai di ContactPanel.jsx).
+  w-form-done dan w-form-fail adalah kotak pesan "berhasil" dan "gagal"
+  kirim form, disembunyikan (display: none) dulu sampai dibutuhkan.
+  Elemen label dibuat huruf tebal dan display: block (satu baris sendiri).
+*/
 .w-form {
   margin: 0 0 15px;
 }
@@ -568,6 +882,11 @@ label {
   display: block;
 }
 
+/*
+  w-input dan w-select: kolom isian teks dan dropdown. width: 100% penuh
+  selebar wadah, height: 38px, garis tepi 1px abu (#ccc), padding 8px 12px.
+  w-input dipakai di ContactPanel.jsx.
+*/
 .w-input,
 .w-select {
   color: #333;
@@ -583,17 +902,28 @@ label {
   display: block;
 }
 
+/* ::placeholder adalah teks petunjuk di dalam kolom kosong (abu-abu). */
 .w-input::placeholder,
 .w-select::placeholder {
   color: #999;
 }
 
+/*
+  :focus adalah keadaan ketika kolom sedang dipilih (kursor mengetik di
+  dalamnya). Garis tepi menjadi biru, dan outline: 0 menghilangkan garis
+  tepi fokus bawaan browser.
+*/
 .w-input:focus,
 .w-select:focus {
   border-color: #3898ec;
   outline: 0;
 }
 
+/*
+  Kolom yang dinonaktifkan (disabled) atau hanya-baca (readonly) memakai kursor
+  not-allowed (tanda dilarang) dan latar abu (#eee). Selector :not(...)
+  berarti "kecuali yang berkelas ini".
+*/
 .w-input[disabled],
 .w-select[disabled],
 .w-input[readonly],
@@ -612,6 +942,11 @@ fieldset[disabled]:not(.w-input-disabled) .w-select {
   background-color: #eee;
 }
 
+/*
+  textarea (kolom isian beberapa baris) tinggi otomatis, begitu juga select
+  yang memakai atribut multiple (bisa pilih lebih dari satu).
+  w-select diberi latar abu muda (#f3f3f3).
+*/
 textarea.w-input,
 textarea.w-select {
   height: auto;
@@ -625,6 +960,12 @@ textarea.w-select {
   height: auto;
 }
 
+/*
+  Label untuk checkbox dan radio (w-form-label, w-radio, w-radio-input)
+  diatur supaya satu baris dengan kotak pilihannya. float: left membuat
+  elemen mengambang ke kiri dan elemen lain mengalir di sisinya.
+  Margin negatif (-20px) menarik kotak pilihan ke area padding di kirinya.
+*/
 .w-form-label {
   cursor: pointer;
   margin-bottom: 0;
@@ -655,6 +996,16 @@ textarea.w-select {
   line-height: normal;
 }
 
+/*
+  Bagian untuk kolom unggah file bawaan Webflow (w-file-upload dan
+  turunannya): tombol unggah, nama file, tombol hapus, pesan error, dan
+  ikonnya. Opacity: 0 menyembunyikan input file asli (tidak tampak tetapi
+  tetap ada), z-index: -100 menaruhnya di belakang, dan ukuran 0.1px
+  membuatnya nyaris tak terlihat. Gaya ini tidak terlihat dipakai di
+  komponen React proyek ini. display: flex pada elemen tertentu menjajarkan
+  anak-anaknya dalam satu baris; justify-content: space-between memberi
+  jarak sama di antara mereka.
+*/
 .w-file-upload {
   margin-bottom: 10px;
   display: block;
@@ -764,6 +1115,14 @@ textarea.w-select {
   height: 20px;
 }
 
+/*
+  GRID LAMA WEBFLOW: w-container, w-row, w-col.
+  w-container: wadah berlebar maksimal 940px dan dirata-tengah dengan
+  margin kiri-kanan auto (browser membagi sisa ruang sama rata di kedua sisi).
+  w-row: satu baris, berisi kolom-kolom (w-col).
+  w-col: satu kolom, mengambang ke kiri dengan float: left dan lebar default 100%.
+  Kolom bersarang (kolom di dalam kolom) dibuang padding-nya.
+*/
 .w-container {
   max-width: 940px;
   margin-left: auto;
@@ -816,6 +1175,11 @@ textarea.w-select {
   padding-right: 0;
 }
 
+/*
+  Lebar kolom w-col-1 sampai w-col-12 dalam persen. Grid-nya 12 kolom:
+  satu kolom = 100 dibagi 12 = 8.33333%. w-col-6 = 50% (setengah),
+  w-col-4 = 33.3333% (sepertiga), w-col-12 = 100% (penuh).
+*/
 .w-col-1 {
   width: 8.33333%;
 }
@@ -864,10 +1228,24 @@ textarea.w-select {
   width: 100%;
 }
 
+/*
+  w-hidden-main: sembunyikan elemen di layar besar (desktop). Di media query
+  di bawah, kelas w-hidden-medium, w-hidden-small, dan w-hidden-tiny
+  menyembunyikan elemen di layar menengah, kecil, dan sangat kecil.
+  !important memaksa aturan ini menang.
+*/
 .w-hidden-main {
   display: none !important;
 }
 
+/*
+  MEDIA QUERY: tablet dan layar menengah.
+  @media membuat aturan di dalam kurung kurawalnya hanya berlaku kalau kondisi
+  terpenuhi. "screen and (max-width: 991px)" artinya: di layar dengan lebar
+  paling besar 991px (tablet atau lebih kecil). Di sini kontainer menyempit
+  jadi 728px, dan kolom w-col-medium-1 sampai w-col-medium-12 dipakai.
+  w-col-stack membuat kolom jadi selebar penuh (bertumpuk ke bawah).
+*/
 @media screen and (max-width: 991px) {
   .w-container {
     max-width: 728px;
@@ -936,6 +1314,15 @@ textarea.w-select {
   }
 }
 
+/*
+  MEDIA QUERY: layar kecil (HP besar), lebar paling besar 767px.
+  Baris w-row tanpa margin, kolom jadi selebar 100% (bertumpuk ke bawah), lalu
+  w-col-small-1 sampai w-col-small-12 berlaku.
+  display: inherit !important pada w-hidden-main dan w-hidden-medium
+  membatalkan aturan "sembunyikan" milik layar besar, jadi di layar sekecil
+  ini elemen itu tampil lagi. w-hidden-small menyembunyikan elemen di layar
+  ukuran ini.
+*/
 @media screen and (max-width: 767px) {
   .w-hidden-main,
   .w-hidden-medium {
@@ -1007,6 +1394,11 @@ textarea.w-select {
   }
 }
 
+/*
+  MEDIA QUERY: layar paling kecil (HP), lebar paling besar 479px.
+  Kontainer tidak dibatasi lebar (max-width: none) dan kolom w-col-tiny-1
+  sampai w-col-tiny-12 berlaku.
+*/
 @media screen and (max-width: 479px) {
   .w-container {
     max-width: none;
@@ -1075,6 +1467,18 @@ textarea.w-select {
   }
 }
 
+/*
+  BAGIAN WIDGET BAWAAN WEBFLOW (peta, tombol Twitter, video latar)
+  Kelas w-widget, w-widget-map, dan w-widget-twitter-... adalah gaya untuk
+  widget Webflow (peta Google dan penghitung Twitter). Kelas-kelas ini tidak
+  ditemukan dipakai di komponen React proyek ini, jadi tidak berpengaruh ke
+  tampilan. Dibiarkan karena file ini memang hasil ekspor Webflow.
+  Hal menarik di sini: segitiga kecil (ekor balon penghitung) dibuat dari
+  pseudo-element :before dan :after dengan width: 0, height: 0, dan border
+  tebal berwarna. Karena kotaknya tidak punya isi, sisi-sisi border yang
+  bertemu di sudut membentuk segitiga. Trik ini umum dipakai untuk membuat
+  panah dengan CSS saja.
+*/
 .w-widget {
   position: relative;
 }
@@ -1233,6 +1637,16 @@ textarea.w-select {
   width: 76px;
 }
 
+/*
+  w-background-video: wadah video latar. position: relative menjadikan wadah
+  sebagai patokan untuk anaknya, overflow: hidden memotong bagian video yang
+  keluar dari kotak. Pada video di dalamnya, object-fit: cover membuat video
+  memenuhi kotak sambil mempertahankan proporsi (bagian yang berlebih
+  dipotong, tidak digepengkan). position: absolute dengan inset: -100% dan
+  margin: auto adalah trik memusatkan video di dalam wadah. z-index: -100
+  menaruhnya di belakang isi lain. Tombol kontrolnya (w-background-video--control)
+  ditempel 1em dari kanan dan bawah.
+*/
 .w-background-video {
   color: #fff;
   height: 500px;
@@ -1269,6 +1683,22 @@ textarea.w-select {
   display: none !important;
 }
 
+/*
+  SLIDER (carousel gambar geser) bawaan Webflow.
+  w-slider: kotak pembungkus setinggi 300px, latar abu. w-slider-mask
+  adalah "jendela" yang memotong slide berlebih (overflow: hidden). Slide
+  (w-slide) berupa inline-block lebar 100% dan white-space: nowrap pada
+  mask membuat semua slide berjajar ke samping dalam satu baris. Titik
+  navigasi (w-slider-nav, w-slider-dot) ditaruh di bawah dengan position:
+  absolute (elemen dilepas dari alur normal dan ditempatkan relatif pada
+  induk yang ber-position). Titik bisa dibuat bulat lewat kelas w-round
+  yang memberi border-radius: 100%.
+  Pada w-slider-dot ada transition: background-color 0.1s, color 0.1s.
+  transition membuat perubahan nilai berlangsung halus selama waktu tertentu
+  (di sini 0.1 detik) dan bukan langsung berubah. Selector :focus pada dot
+  memberi bingkai bayangan saat dipilih dengan keyboard. Kelas slider ini
+  tidak ditemukan dipakai di komponen React proyek ini.
+*/
 .w-slider {
   text-align: center;
   clear: both;
@@ -1366,6 +1796,13 @@ textarea.w-select {
   box-shadow: none;
 }
 
+/*
+  Tombol panah kiri dan kanan slider: lebar 80px, ukuran ikon 40px, dan
+  inset: 0 (singkatan top, right, bottom, left bernilai 0) membuatnya
+  membentang setinggi slider. user-select: none mencegah teks ikon
+  ikut terblok saat diklik cepat. z-index mengatur panah mana yang berada
+  di depan (angka lebih besar tampil di atas).
+*/
 .w-slider-arrow-left,
 .w-slider-arrow-right {
   cursor: pointer;
@@ -1412,6 +1849,12 @@ textarea.w-select {
   inset: 0;
 }
 
+/*
+  w-slider-aria-label: teks yang disembunyikan secara visual tetapi tetap
+  terbaca pembaca layar (screen reader). Caranya: ukuran 1px x 1px,
+  margin -1px, overflow: hidden, dan clip: rect(0 0 0 0) yang memotong
+  tampilan jadi nol. Ini teknik aksesibilitas yang umum.
+*/
 .w-slider-aria-label {
   clip: rect(0 0 0 0);
   border: 0;
@@ -1427,6 +1870,12 @@ textarea.w-select {
   display: block !important;
 }
 
+/*
+  DROPDOWN (menu turun) bawaan Webflow: w-dropdown, w-dropdown-toggle,
+  w-dropdown-list, w-dropdown-link. Daftarnya (w-dropdown-list) awalnya
+  display: none lalu muncul (display: block) ketika diberi kelas tambahan
+  w--open. Kelas dropdown ini tidak ditemukan dipakai di komponen React.
+*/
 .w-dropdown {
   text-align: left;
   z-index: 900;
@@ -1497,12 +1946,27 @@ textarea.w-select {
   outline: 0;
 }
 
+/*
+  Media query untuk layar maksimal 767px: padding kiri 10px pada logo navbar
+  (w-nav-brand). Aturan yang sama diulang lagi di bagian navbar di bawah.
+*/
 @media screen and (max-width: 767px) {
   .w-nav-brand {
     padding-left: 10px;
   }
 }
 
+/*
+  LIGHTBOX (tampilan gambar besar yang muncul di atas halaman) bawaan
+  Webflow. Tidak ditemukan dipakai di komponen React proyek ini.
+  w-lightbox-backdrop: lapisan gelap di belakang gambar. position: fixed
+  dengan inset: 0 menutupi seluruh layar dan menempel (tidak ikut scroll),
+  z-index: 2000 menaruhnya di atas hampir semua elemen, opacity: 0 membuatnya
+  tak terlihat sampai dimunculkan. Warna #000000e6 adalah hitam dengan
+  transparansi sekitar 90% (dua digit terakhir e6 adalah nilai alpha).
+  Beberapa properti di awal blok (letter-spacing, text-shadow, dan lain-lain)
+  hanya mengembalikan nilai normal supaya tidak terpengaruh gaya sekitarnya.
+*/
 .w-lightbox-backdrop {
   cursor: auto;
   letter-spacing: normal;
@@ -1547,6 +2011,12 @@ textarea.w-select {
   overflow: auto;
 }
 
+/*
+  Satuan vh dan vw: 1vh = 1% dari tinggi layar, 1vw = 1% dari lebar layar.
+  Jadi height: 100vh berarti setinggi layar penuh.
+  Bagian ini mengatur kotak isi, gambar, keterangan, dan strip miniatur
+  lightbox.
+*/
 .w-lightbox-content {
   height: 100vh;
   position: relative;
@@ -1623,6 +2093,14 @@ textarea.w-select {
   inset: 0;
 }
 
+/*
+  Tombol kontrol lightbox (panah kiri, kanan, dan tutup). Gambar ikonnya
+  dipasang lewat background-image: url("data:image/svg+xml;base64,...").
+  Artinya gambar SVG disisipkan langsung sebagai teks base64 di dalam CSS,
+  sehingga tidak perlu file gambar terpisah. transition: all 0.3s membuat
+  semua perubahan (mis. opacity saat dihover) berlangsung halus selama
+  0.3 detik.
+*/
 .w-lightbox-control {
   cursor: pointer;
   background-position: center;
@@ -1692,6 +2170,13 @@ textarea.w-select {
   left: 0;
 }
 
+/*
+  Miniatur: gambar yang tinggi dipusatkan secara vertikal dengan top: 50% lalu
+  transform: translate(0, -50%) (transform menggeser/memutar/memperbesar
+  elemen tanpa mengubah tata letak. translate(x, y) menggeser sejauh x dan y
+  dan -50% berarti separuh tinggi elemen itu sendiri ke atas). Gambar yang
+  lebar dipusatkan secara horizontal dengan cara yang sama.
+*/
 .w-lightbox-thumbnail .w-lightbox-tall {
   width: 100%;
   top: 50%;
@@ -1704,6 +2189,15 @@ textarea.w-select {
   transform: translate(-50%);
 }
 
+/*
+  w-lightbox-spinner: indikator loading berbentuk lingkaran. border-radius:
+  50% membuat kotak jadi bulat. animation: 0.8s linear infinite spin
+  memanggil animasi bernama "spin" (didefinisikan lewat @keyframes spin
+  di bawah): lama putaran 0.8 detik, kecepatan tetap
+  (linear), dan berulang terus (infinite). Pseudo-element :after menambah
+  cincin kedua; hanya sisi bawah yang berwarna putih (border-bottom-color)
+  sehingga tampak seperti busur yang berputar.
+*/
 .w-lightbox-spinner {
   box-sizing: border-box;
   border: 5px solid #0006;
@@ -1735,6 +2229,13 @@ textarea.w-select {
   overflow: hidden;
 }
 
+/*
+  MEDIA QUERY: (min-width: 768px) berarti layar dengan lebar MINIMAL
+  768px (tablet ke atas), kebalikan dari max-width. Di layar lebar,
+  lightbox diberi ukuran dan jarak berbeda, dan tombol panah serta tutup
+  ditampilkan. Selector :hover pada kontrol membuatnya tegas (opacity: 1)
+  saat ditunjuk mouse.
+*/
 @media (min-width: 768px) {
   .w-lightbox-content {
     height: 96vh;
@@ -1777,11 +2278,24 @@ textarea.w-select {
   }
 }
 
+/*
+  Kelas lightbox yang sedang tidak aktif dibuat tak terlihat (opacity: 0),
+  termasuk saat dihover.
+*/
 .w-lightbox-inactive,
 .w-lightbox-inactive:hover {
   opacity: 0;
 }
 
+/*
+  RICH TEXT (w-richtext): gaya untuk teks hasil editor kaya di CMS Webflow
+  (paragraf, gambar, video, dan rata gambar kiri/kanan/tengah). Tidak
+  ditemukan dipakai di komponen React proyek ini. Pseudo-element clearfix
+  yang sama seperti sebelumnya. Selector atribut [data-rt-type="image"]
+  memilih elemen berdasarkan nilai atribut data-rt-type. Properti float:
+  left atau right membuat gambar mengambang ke sisi dan teks mengalir di
+  sampingnya, sedangkan clear: both memaksa elemen turun ke bawah float.
+*/
 .w-richtext:before,
 .w-richtext:after {
   content: " ";
@@ -1922,6 +2436,16 @@ textarea.w-select {
   margin-left: 15px;
 }
 
+/*
+  NAVBAR (menu atas) bawaan Webflow. w-nav memberi z-index: 1000 (di atas
+  isi halaman biasa) dan position: relative. Header.jsx memakai kelas ini
+  bersama kelas "header". Perhatikan banyak selector yang memakai atribut
+  data-collapse="..." atau data-animation="over-left": nilai atribut itu
+  diatur oleh script Webflow aslinya untuk memilih ukuran layar saat menu
+  berubah jadi tombol hamburger. Di proyek React, tombol hamburger dikerjakan
+  sendiri oleh Header.jsx dan CSS lain (kelas btn-burger), bukan oleh
+  atribut-atribut ini.
+*/
 .w-nav {
   z-index: 1000;
   background: #ddd;
@@ -1946,6 +2470,12 @@ textarea.w-select {
   position: relative;
 }
 
+/*
+  Link menu (w-nav-link): padding 20px, tanpa garis bawah, display:
+  inline-block. w-nav-link.w--current memberi warna biru pada link halaman
+  yang sedang dibuka. Kelas w--current dipasang oleh komponen AppLink.jsx
+  lewat NavLink dari react-router.
+*/
 .w-nav-link {
   vertical-align: top;
   color: #222;
@@ -1962,6 +2492,12 @@ textarea.w-select {
   color: #0082f3;
 }
 
+/*
+  w-nav-menu mengambang ke kanan (float: right). Aturan [data-nav-menu-open]
+  menampilkan menu terbuka sebagai kotak yang menempel di bawah navbar:
+  top: 100% artinya ditaruh tepat di bawah tepi induknya, dan
+  display: block !important memaksa menu tampil.
+*/
 .w-nav-menu {
   float: right;
   position: relative;
@@ -2020,6 +2556,10 @@ textarea.w-select {
   left: auto;
 }
 
+/*
+  w-nav-button (tombol hamburger bawaan Webflow) awalnya disembunyikan
+  (display: none) dan baru tampil di layar kecil lewat media query di bawah.
+*/
 .w-nav-button {
   float: right;
   cursor: pointer;
@@ -2042,6 +2582,11 @@ textarea.w-select {
   background-color: #c8c8c8;
 }
 
+/*
+  Aturan untuk atribut data-collapse: all berarti menu selalu diciutkan
+  menjadi tombol hamburger di semua ukuran layar. position: static pada daftar
+  dropdown mengembalikan posisi ke alur normal.
+*/
 .w-nav[data-collapse="all"] .w-nav-menu {
   display: none;
 }
@@ -2056,6 +2601,12 @@ textarea.w-select {
   position: static;
 }
 
+/*
+  MEDIA QUERY navbar: menu ciut jadi hamburger sesuai pengaturan
+  data-collapse. Di layar max 991px berlaku untuk "medium", di max 767px
+  untuk "small", dan di max 479px untuk "tiny". Isi menu (w-nav-menu)
+  disembunyikan dan tombol hamburger (w-nav-button) ditampilkan.
+*/
 @media screen and (max-width: 991px) {
   .w-nav[data-collapse="medium"] .w-nav-menu {
     display: none;
@@ -2090,6 +2641,12 @@ textarea.w-select {
   }
 }
 
+/*
+  TABS (tab konten) bawaan Webflow: w-tabs, w-tab-menu, w-tab-link,
+  w-tab-content, w-tab-pane. Panel (w-tab-pane) disembunyikan dan hanya
+  panel yang berkelas w--tab-active yang ditampilkan (display: block).
+  Tidak ditemukan dipakai di komponen React proyek ini.
+*/
 .w-tabs {
   position: relative;
 }
@@ -2144,16 +2701,31 @@ textarea.w-select {
   display: block;
 }
 
+/*
+  MEDIA QUERY (max-width: 479px): di layar HP, link tab dibuat satu baris
+  penuh (display: block) sehingga bertumpuk ke bawah.
+*/
 @media screen and (max-width: 479px) {
   .w-tab-link {
     display: block;
   }
 }
 
+/*
+  w-ix-emptyfix: kelas kecil bawaan Webflow dengan pseudo-element :after
+  yang isinya kosong (kemungkinan terkait fitur animasi Webflow, awalan
+  "ix" biasanya singkatan interactions).
+*/
 .w-ix-emptyfix:after {
   content: "";
 }
 
+/*
+  @keyframes mendefinisikan sebuah animasi. Animasi bernama "spin" ini
+  memutar elemen dari 0 derajat (0%) sampai 360 derajat (100%). Persen adalah
+  titik waktu dalam animasi. rotate(360deg) memutar elemen satu putaran penuh.
+  Animasi ini dipakai oleh w-lightbox-spinner di atas lewat properti animation.
+*/
 @keyframes spin {
   0% {
     transform: rotate(0);
@@ -2164,6 +2736,13 @@ textarea.w-select {
   }
 }
 
+/*
+  Kelas untuk konten dinamis CMS Webflow: w-dyn-empty (kotak "belum ada data"),
+  w-dyn-hide, w-dyn-bind-empty, dan w-condition-invisible disembunyikan total
+  (display: none !important). wf-layout-layout memakai display: grid yang
+  menyusun anak-anaknya dalam baris dan kolom (kisi).
+  Tidak ditemukan dipakai di komponen React proyek ini.
+*/
 .w-dyn-empty {
   background-color: #ddd;
   padding: 10px;
@@ -2179,6 +2758,30 @@ textarea.w-select {
   display: grid;
 }
 
+/*
+  ====================================================================
+  BAGIAN 3: VARIABEL WARNA (CSS CUSTOM PROPERTY)
+  Mulai dari sini sampai akhir file adalah CSS yang dibuat di Webflow untuk
+  website Vita Travel (bukan lagi kelas bawaan "w-...").
+
+  :root adalah elemen paling atas dokumen (sama dengan elemen html), jadi
+  variabel yang dibuat di sini bisa dipakai di mana saja. Nama yang diawali
+  dua tanda minus, misalnya --brand-accent, disebut custom property atau
+  variabel CSS. Nilainya dipanggil dengan var(--brand-accent). Keuntungannya:
+  warna cukup ditulis sekali di sini, lalu kalau mau diganti, cukup ubah
+  satu tempat.
+  Arti warnanya:
+  - --brand-accent (#fb9826) oranye utama, --button-clicked (#fa8805)
+  oranye lebih tua saat tombol ditekan, --brand-green (#0d2e37) hijau tua,
+  --icon-grey-40 (#3d585f) abu kehijauan gelap, --white-100 putih penuh.
+  - --white-10 sampai --white-60 adalah warna putih dengan transparansi
+  berbeda. Di hex 4 atau 8 digit, bagian akhirnya adalah alpha
+  (tingkat bening). Contoh: #fff6 = putih 40% pekat, #fff3 = putih 20%,
+  #ffffff1a = putih sekitar 10%, #ffffff80 = putih sekitar 50%,
+  #fff9 = putih 60%. Warna ini dipakai untuk teks pudar dan garis tipis di
+  atas latar gelap.
+  ====================================================================
+*/
 :root {
   --white-100: white;
   --brand-accent: #fb9826;
@@ -2192,6 +2795,14 @@ textarea.w-select {
   --icon-grey-40: #3d585f;
 }
 
+/*
+  BAGIAN 4: KELAS BUATAN SENDIRI (Dasar, teks, dan tombol)
+
+  .container: pembungkus isi halaman. padding kiri dan kanan 2.5rem.
+  rem adalah satuan relatif terhadap ukuran font elemen html. Di proyek ini
+  fluid-typography.css mengatur ukuran font html mengikuti lebar layar, jadi
+  semua ukuran yang memakai rem ikut membesar atau mengecil sesuai layar.
+*/
 .container {
   box-sizing: border-box;
   width: 100%;
@@ -2200,6 +2811,13 @@ textarea.w-select {
   padding-right: 2.5rem;
 }
 
+/*
+  Kelas ukuran teks (h1, h2, h3, h4, body-...). Dua properti yang sering muncul:
+  - letter-spacing: jarak antar huruf. Nilai negatif merapatkan huruf.
+  - line-height dalam persen, misalnya 100%: tinggi baris sebagai persen dari
+  ukuran font (100% = sama dengan ukuran font, 130% = 1,3 kali).
+  Kelas .h1 dipakai oleh IntroSection.jsx.
+*/
 .h1 {
   letter-spacing: -10px;
   font-size: 11.875rem;
@@ -2207,11 +2825,25 @@ textarea.w-select {
   line-height: 100%;
 }
 
+/*
+  Selector dengan banyak kelas yang disambung titik (tanpa spasi), misalnya
+  .h1.mobile-margin-bottom-16.intro__headline, hanya cocok untuk elemen yang
+  memiliki SEMUA kelas itu sekaligus. z-index: 2 dan position: relative
+  membuat judul ini tampil di atas lapisan lain. z-index hanya bekerja pada
+  elemen yang punya position selain static.
+*/
 .h1.mobile-margin-bottom-16.intro__headline {
   z-index: 2;
   position: relative;
 }
 
+/*
+  .body dipasang pada tag body (index.html memakai body class="body").
+  color: var(--white-100) memakai variabel warna dari :root. Latar #091b20
+  adalah biru kehijauan sangat gelap. font-family: Inter, sans-serif artinya
+  "pakai font Inter; kalau tidak ada, pakai sans-serif". Font Inter
+  dimuat dari inter.css.
+*/
 .body {
   color: var(--white-100);
   background-color: #091b20;
@@ -2219,6 +2851,20 @@ textarea.w-select {
   font-size: 1rem;
 }
 
+/*
+  BAGIAN INTRO (hero, bagian paling atas beranda), dipakai di IntroSection.jsx.
+  Properti yang perlu dikenal:
+  - aspect-ratio: 1440 / 922 menjaga perbandingan lebar : tinggi kotak.
+  - background-image, background-position: 50%, background-repeat: no-repeat,
+  background-size: cover memasang gambar latar di tengah dan menutupi
+  seluruh kotak tanpa diulang. Alamat yang diawali garis miring (/images/...)
+  menunjuk file di folder public.
+  - display: flex mengubah elemen jadi flex container: anak-anaknya disusun
+  berjajar. justify-content mengatur perataan sepanjang arah susunan,
+  align-items mengatur perataan di arah tegaknya. Nilai center artinya di tengah.
+  - position: relative membuat elemen jadi patokan untuk anak yang memakai
+  position: absolute.
+*/
 .intro {
   text-align: center;
   aspect-ratio: 1440 / 922;
@@ -2240,6 +2886,10 @@ textarea.w-select {
   width: 100%;
 }
 
+/*
+  Kelas utilitas jarak: margin-bottom-NN memberi jarak bawah (28 = 1.75rem,
+  32 = 2rem). Utilitas adalah kelas kecil yang satu tugas saja.
+*/
 .margin-bottom-28 {
   margin-bottom: 1.75rem;
 }
@@ -2248,6 +2898,7 @@ textarea.w-select {
   margin-bottom: 2rem;
 }
 
+/* Kelas ukuran teks body (body-xxl, body-md, body-lg, dan seterusnya). */
 .body-xxl {
   letter-spacing: -2px;
   font-size: 1.75rem;
@@ -2255,6 +2906,18 @@ textarea.w-select {
   line-height: 130%;
 }
 
+/*
+  TOMBOL .btn-primary (tombol putih, hover oranye). Dipakai lewat komponen
+  Button.jsx.
+  - grid-column-gap dan grid-row-gap adalah nama lama untuk jarak antar
+  anak (sekarang bernama column-gap dan row-gap). Webflow menuliskannya
+  untuk semua elemen flex atau grid.
+  - border-radius: 5rem melengkungkan sudut sampai berbentuk kapsul.
+  - display: inline-flex seperti flex tetapi lebar kotak mengikuti isinya
+  dan tetap sejajar dengan teks.
+  - transition: all 0.2s membuat semua perubahan gaya (warna latar dan lain-lain)
+  berjalan halus selama 0.2 detik.
+*/
 .btn-primary {
   grid-column-gap: 1rem;
   grid-row-gap: 1rem;
@@ -2268,6 +2931,14 @@ textarea.w-select {
   display: inline-flex;
 }
 
+/*
+  :hover = saat mouse berada di atas tombol, :focus = saat tombol dipilih
+  (mis. ditekan Tab atau diklik). Warna latar berubah mengikuti variabel.
+  :where(...) adalah pseudo-class yang cocok untuk elemen berkelas di
+  dalamnya tetapi tidak menambah kekuatan (specificity) selector. Kelas
+  w-variant-... adalah "varian" tombol dari Webflow; Button.jsx memetakan
+  nama varian ("full-width-mobile", "full-width", dan lain-lain) ke kelas ini.
+*/
 .btn-primary:hover,
 .btn-primary:hover:where(.w-variant-a8690625-644e-5667-ae83-53408c6b0c16) {
   background-color: var(--brand-accent);
@@ -2277,6 +2948,13 @@ textarea.w-select {
   background-color: var(--button-clicked);
 }
 
+/*
+  Teks kecil untuk tombol atau menu (.button-sm). Selector
+  .button-sm.color-white.header-nav__link.w--current mewarnai link menu yang
+  sedang aktif (halaman yang sedang dibuka) dengan warna oranye tua.
+  .color-brand-green hanya mengatur warna teks. .btn-icon membungkus ikon di
+  dalam tombol dengan display: flex.
+*/
 .button-sm {
   letter-spacing: -0.5px;
   font-size: 0.875rem;
@@ -2297,6 +2975,14 @@ textarea.w-select {
   display: flex;
 }
 
+/*
+  Kerangka layout buatan sendiri: .head (judul bagian), .padding-global
+  (jarak atas dan bawah 5rem untuk tiap section), .column (kolom) dan .row (baris).
+  Lebar kolom ditulis dalam persen (column-3 = 22.5%, column-6 = 50%, column-12
+  = 100%). .row berupa flex dan memakai margin kiri-kanan negatif (-1rem) untuk
+  mengimbangi padding 1rem pada tiap kolom, supaya tepi kiri-kanan
+  tetap sejajar dengan bagian lain. flex-flow: column menyusun anak ke bawah.
+*/
 .head {
   margin-bottom: 4rem;
 }
@@ -2369,6 +3055,10 @@ textarea.w-select {
   align-items: flex-end;
 }
 
+/*
+  Kelas kecil yang dipakai untuk judul bagian: head__title, head__description,
+  logo-mini, serta teks h2 dan warna teks pudar (color-white-40).
+*/
 .head__title {
   grid-column-gap: 0.5rem;
   grid-row-gap: 0.5rem;
@@ -2410,6 +3100,17 @@ textarea.w-select {
   color: var(--white-40);
 }
 
+/*
+  BAGIAN STATISTIK (statistic-...), dipakai di StatisticSection.jsx.
+  CSS Grid dipakai di sini: display: grid membuat kotak berbentuk kisi
+  (baris dan kolom). grid-template-columns: 1fr 1fr 1fr membuat 3 kolom sama
+  lebar. fr (fraction) adalah "satu bagian dari sisa ruang". Properti
+  grid-template-rows: auto membuat tinggi baris mengikuti isinya, dan
+  grid-auto-columns: 1fr menentukan lebar kolom tambahan otomatis.
+  border dengan nilai "none" berarti garis tepinya tidak ditampilkan,
+  walaupun ukuran dan warnanya tertulis (sisa dari pengaturan Webflow).
+  overflow: hidden memotong isi yang keluar dari kotak.
+*/
 .statistic__items {
   grid-column-gap: 0px;
   grid-row-gap: 0px;
@@ -2435,6 +3136,11 @@ textarea.w-select {
   overflow: hidden;
 }
 
+/*
+  Kotak gambar statistik: aspect-ratio menjaga proporsi kotak.
+  object-fit: cover pada gambar membuatnya memenuhi kotak sambil menjaga
+  proporsi (bagian lebihnya terpotong, gambar tidak gepeng).
+*/
 .statistic-item__visual {
   aspect-ratio: 400 / 437;
   width: 100%;
@@ -2457,6 +3163,13 @@ textarea.w-select {
   color: var(--white-50);
 }
 
+/*
+  BAGIAN TENTANG KAMI (about-...), dipakai di AboutSection.jsx.
+  .about berupa grid 2 kolom sama lebar (1fr 1fr). Pada .about__items
+  properti flex: 1 membuat elemen mengisi sisa ruang yang tersedia di dalam
+  induk flex. justify-content: space-between menyebar anak-anak ke kedua
+  ujung dengan jarak di antaranya.
+*/
 .about {
   grid-column-gap: 1.5rem;
   grid-row-gap: 1.5rem;
@@ -2512,6 +3225,10 @@ textarea.w-select {
   display: flex;
 }
 
+/*
+  Kelas teks (.h3, .body-l, color-white-60). Selector .h3.color-white:where(...)
+  mengatur varian teks h3 putih dari Webflow.
+*/
 .h3 {
   letter-spacing: -3px;
   font-size: 2.8125rem;
@@ -2535,6 +3252,7 @@ textarea.w-select {
   color: var(--white-60);
 }
 
+/* Logo-logo kecil di bagian about: about-item__logos dan about-item__logo. */
 .about-item__logos {
   justify-content: space-between;
   display: flex;
@@ -2544,6 +3262,13 @@ textarea.w-select {
   width: 5rem;
 }
 
+/*
+  BAGIAN FEATURED (daftar retreat unggulan), dipakai di FeaturedSection.jsx
+  dan RetreatCard.jsx.
+  .btn-secondary adalah tombol hijau tua dengan sudut kapsul; hover jadi
+  oranye, mirip .btn-primary. Beberapa varian tombol ditandai kelas
+  w-variant-... (lebar penuh, jarak ikon lebih lebar, dan sebagainya).
+*/
 .featured-section__head {
   grid-column-gap: 6.25rem;
   grid-row-gap: 6.25rem;
@@ -2590,6 +3315,12 @@ textarea.w-select {
   color: var(--white-100);
 }
 
+/*
+  .featured__items: grid 2 kolom dengan margin negatif kiri-kanan (-2.5rem)
+  supaya garis pembatas menyentuh tepi. .featured-item adalah satu kartu
+  retreat, dan di dalamnya berupa grid 2 kolom (teks dan gambar).
+  Ukuran gambar kartu dibuat tetap lewat width dan height berbasis rem.
+*/
 .featured__items {
   grid-column-gap: 0px;
   grid-row-gap: 0px;
@@ -2641,6 +3372,12 @@ textarea.w-select {
   display: flex;
 }
 
+/*
+  Isi kartu retreat: judul (.h4), harga (featured-item__cost), daftar
+  properti (featured-item__properties dan featured-item-property) beserta
+  ikon kecilnya. opacity: 0.2 membuat elemen tembus pandang (0 = hilang,
+  1 = tampak penuh).
+*/
 .h4 {
   letter-spacing: -2px;
   font-size: 1.75rem;
@@ -2701,6 +3438,15 @@ textarea.w-select {
   opacity: 0.2;
 }
 
+/*
+  BAGIAN COMBINE ("gabungkan"), dipakai di CombineSection.jsx.
+  .combine memakai gambar latar dan aspect-ratio. .combine__steps adalah deretan
+  kotak langkah yang menempel di dasar kotak: position: absolute dengan
+  bottom, left, dan right bernilai 0 membuatnya menempel di tepi bawah dan
+  selebar kotak induk. backdrop-filter: blur(10px) membuat bagian
+  di BELAKANG elemen tampak buram (efek kaca). Awalan -webkit- dipakai
+  untuk Safari. grid-template-columns berisi enam kali 1fr, jadi 6 kolom.
+*/
 .combine {
   aspect-ratio: 1440 / 863;
   background-image: url("/images/illustration-2.webp");
@@ -2768,6 +3514,12 @@ textarea.w-select {
   text-decoration: none;
 }
 
+/*
+  BAGIAN DESTINATION dan HOW WORKS ("cara kerja"). .destination memakai
+  gambar latar (/images/bg-illustration.png). .how-works adalah grid 4 kolom
+  (grid-row-gap mengatur jarak antar baris). Item-nya (.how-works-item)
+  berupa kolom flex. Dipakai di DestinationSection.jsx dan HowWorksSection.jsx.
+*/
 .destination {
   aspect-ratio: 1440 / 1013;
   background-image: url("/images/bg-illustration.png");
@@ -2826,6 +3578,13 @@ textarea.w-select {
   display: flex;
 }
 
+/*
+  BAGIAN PRACTITIONERS (para pelatih), dipakai di PractitionersSection.jsx.
+  Beberapa kisi (grid): .practitioners berupa grid 2 kolom, dan
+  .practitioners__list serta .practitioners__text juga memakai grid.
+  Pada .practitioners__text, minmax(50%, 1fr) artinya tinggi baris minimal 50%
+  dan maksimal 1fr (satu bagian dari sisa ruang).
+*/
 .practitioners {
   grid-column-gap: 0px;
   grid-row-gap: 0px;
@@ -2864,6 +3623,11 @@ textarea.w-select {
   position: relative;
 }
 
+/*
+  Kelas is-hidden menyembunyikan elemen (display: none). Awalan is-
+  adalah kebiasaan penamaan untuk "keadaan" (sedang aktif, sedang
+  tersembunyi), biasanya ditambah atau dilepas lewat JavaScript.
+*/
 .practitioners-person.is-hidden {
   display: none;
 }
@@ -2934,6 +3698,13 @@ textarea.w-select {
   height: 1rem;
 }
 
+/*
+  BAGIAN FOOTER (kaki halaman), dipakai di Footer.jsx. Isinya: gambar footer
+  (footer__illustration memakai object-fit: cover), logo (footer-logo), baris
+  tautan (footer-top) dan baris bawah (footer-bottom). Pada .footer-bottom__in
+  ada font-size: 0 dan line-height: 0, kemungkinan untuk menghilangkan celah
+  kecil antar elemen sejajar yang disebabkan oleh spasi dan tinggi baris.
+*/
 .footer {
   padding-top: 5rem;
 }
@@ -3016,6 +3787,18 @@ textarea.w-select {
   display: flex;
 }
 
+/*
+  BAGIAN HEADER (menu atas), dipakai di Header.jsx.
+  .header memakai position: fixed dengan top, left, right bernilai 0:
+  elemen "menempel" di tepi atas layar dan tidak ikut bergulir saat halaman
+  di-scroll. Latar #0000 artinya transparan. .header__in setinggi 4.5rem
+  dan berupa flex yang memisahkan logo (kiri) dari menu (kanan) lewat
+  justify-content: space-between.
+  .header__l (logo), .header__r (menu), .header-logo, .header-nav, dan
+  .header__accent adalah bagian-bagian di dalamnya. list-style-type: none
+  menghilangkan titik daftar. Header.jsx juga memakai kelas w-nav pada elemen
+  yang sama.
+*/
 .header {
   border-bottom: 1px none var(--white-20);
   background-color: #0000;
@@ -3102,6 +3885,12 @@ textarea.w-select {
   position: relative;
 }
 
+/*
+  HALAMAN DETAIL RETREAT (retreat-page-...), dipakai di halaman Bali,
+  Morocco, Portugal, Romania, dan Tuscany. .page-padding memberi
+  padding-top 4.5rem, sama dengan tinggi header, supaya isi halaman
+  tidak tertutup header yang fixed.
+*/
 .page-padding {
   padding-top: 4.5rem;
 }
@@ -3125,6 +3914,10 @@ textarea.w-select {
   height: 100%;
 }
 
+/*
+  Breadcrumbs (jejak halaman, misalnya Home / Bali): daftar berjajar.
+  flex-flow: wrap membolehkan item turun ke baris baru kalau tidak muat.
+*/
 .breadcrumbs {
   grid-column-gap: 1.75rem;
   grid-row-gap: 1.75rem;
@@ -3139,6 +3932,11 @@ textarea.w-select {
   position: relative;
 }
 
+/*
+  Isi halaman retreat: .retreat-page-content (deskripsi di kiri, sidebar di
+  kanan lewat .retreat-page-content__in yang berupa flex), serta item
+  konten di dalamnya.
+*/
 .retreat-page-content {
   padding-bottom: 5rem;
 }
@@ -3164,6 +3962,7 @@ textarea.w-select {
   display: flex;
 }
 
+/* Daftar fasilitas: grid 2 kolom dengan garis atas tipis (border-top). */
 .retreat-page-content-item__included {
   grid-column-gap: 0rem;
   grid-row-gap: 1rem;
@@ -3178,6 +3977,14 @@ textarea.w-select {
   display: grid;
 }
 
+/*
+  Fasilitas dengan ikon. Polanya sama untuk setiap jenis: kelas tambahan
+  (accomodation, meals, wifi, dan lain-lain) memasang ikon SVG sebagai
+  background-image di sisi kiri, dengan background-repeat: no-repeat (tidak
+  diulang) dan background-size: 1.5rem (ukuran ikon). padding-left: 2rem
+  menyisakan ruang di kiri supaya teks tidak menimpa ikon. File ikonnya ada
+  di folder public/icons.
+*/
 .retreat-page-content-item__advantages-item {
   min-height: 1.5rem;
   padding-left: 2rem;
@@ -3273,6 +4080,10 @@ textarea.w-select {
   background-size: 1.5rem;
 }
 
+/*
+  Kolom fasilitas, serta jam check-in dan check-out. Ikon kecil dipasang
+  sebagai background-image di kiri teks dengan cara yang sama seperti di atas.
+*/
 .retreat-page-content-item__included-column {
   grid-column-gap: 1.2rem;
   grid-row-gap: 1.2rem;
@@ -3310,6 +4121,10 @@ textarea.w-select {
   line-height: 130%;
 }
 
+/*
+  Kalender jadwal retreat: grid 3 kolom. Setiap sel punya garis atas dan kiri
+  tipis (1px solid dengan warna putih transparan) sehingga tampak seperti tabel.
+*/
 .retreat-page-content-item-calendar {
   grid-column-gap: 0px;
   grid-row-gap: 0px;
@@ -3330,6 +4145,10 @@ textarea.w-select {
   display: flex;
 }
 
+/*
+  Foto-foto di halaman retreat: grid 4 kolom. margin-top-64 dan margin-top-40
+  adalah utilitas jarak atas.
+*/
 .retreat-page-content-item__photos {
   grid-column-gap: 1.5rem;
   grid-row-gap: 1.5rem;
@@ -3351,6 +4170,10 @@ textarea.w-select {
   margin-top: 2.5rem;
 }
 
+/*
+  Bagian tim: grid 2 kolom berisi teks dan foto. aspect-ratio dipakai untuk
+  menjaga bentuk foto, object-fit: cover supaya foto tidak gepeng.
+*/
 .retreat-page-team {
   grid-column-gap: 0px;
   grid-row-gap: 0px;
@@ -3396,6 +4219,11 @@ textarea.w-select {
   height: 100%;
 }
 
+/*
+  Ikon lokasi, gambar selebar penuh (.img-fw), pembatas lebar (width-625:
+  lebar 39.0625rem tetapi max-width: 100% supaya tidak melebihi layar), dan
+  warna teks oranye (color-orange).
+*/
 .retreat-page-location {
   background-image: url("/icons/location.svg");
   background-position: 0 2px;
@@ -3418,6 +4246,13 @@ textarea.w-select {
   color: var(--brand-accent);
 }
 
+/*
+  SIDEBAR INFO RETREAT. .retreat-page-info memakai position: sticky dengan
+  top: 2rem: elemen bergulir seperti biasa, lalu "menempel" 2rem dari tepi
+  atas layar ketika sampai di titik itu, sehingga tetap terlihat saat halaman
+  digulir ke bawah. Detail info (lokasi, tanggal, jumlah peserta) memakai
+  ikon sebagai background-image di sisi kiri.
+*/
 .retreat-page-content__sidebar {
   width: 30.3125rem;
 }
@@ -3478,6 +4313,7 @@ textarea.w-select {
   padding-left: 1.375rem;
 }
 
+/* Menu navigasi di sidebar (retreat-page-info__nav). */
 .retreat-page-info__nav {
   grid-column-gap: 1rem;
   grid-row-gap: 1rem;
@@ -3486,6 +4322,16 @@ textarea.w-select {
   display: flex;
 }
 
+/*
+  HALAMAN COACHES (daftar pelatih), dipakai di CoachCard.jsx dan CoachesPage.jsx.
+  .coaches adalah grid 3 kolom. .coaches-person-info adalah panel informasi yang
+  menimpa foto: position: absolute dengan inset: 0 (singkatan top, right,
+  bottom, left bernilai 0) membuatnya menutupi seluruh kartu.
+  opacity: 0 menyembunyikannya, dan pointer-events: none membuat klik
+  atau hover "tembus" ke elemen di bawahnya. transition: all 0.2s linear
+  membuat kemunculannya halus. Panel ini baru muncul lewat aturan :hover di
+  app.css (.coaches-person:hover .coaches-person-info).
+*/
 .coaches {
   grid-column-gap: 0px;
   grid-row-gap: 0px;
@@ -3541,6 +4387,10 @@ textarea.w-select {
   inset: 0;
 }
 
+/*
+  Isi panel info pelatih: lokasi, daftar kegiatan, dan ikon (earth, yoga, dan lain-lain)
+  yang dipasang sebagai background-image di sisi kanan teks.
+*/
 .coaches-person-info__location {
   background-image: url("/icons/location.svg");
   background-position: 100%;
@@ -3604,6 +4454,10 @@ textarea.w-select {
   display: inline-flex;
 }
 
+/*
+  .footer__layer: lapisan warna biru gelap semi transparan (#091b2066) di atas
+  gambar footer. position: absolute dengan inset: 0 membuatnya menutupi gambar.
+*/
 .footer__layer {
   background-color: #091b2066;
   width: 100%;
@@ -3612,6 +4466,12 @@ textarea.w-select {
   inset: 0;
 }
 
+/*
+  HALAMAN KONTAK (contact-us-...), dipakai di ContactsPage.jsx dan
+  ContactPanel.jsx. Layout dua kolom (teks form dan gambar) dengan garis
+  pembatas tipis. Properti aspect-ratio, object-fit, dan overflow: hidden
+  dipakai untuk membuat gambar rapi di dalam kotaknya.
+*/
 .contact-us {
   border-bottom: 0px none var(--white-10);
 }
@@ -3652,6 +4512,13 @@ textarea.w-select {
   width: 100%;
 }
 
+/*
+  FORMULIR KONTAK. .form dan .inp-group (satu kelompok judul dan isian) disusun
+  ke bawah dengan flex. Pada .inp-group__input, border-style: none none solid
+  artinya garis atas dan sisi kiri-kanan tidak ada dan hanya garis bawah yang
+  tampil (nilai tiga posisi: atas, kiri-kanan, bawah). Hasilnya kolom isian
+  bergaya "garis bawah" saja. Latar #0000 transparan.
+*/
 .form {
   grid-column-gap: 2.5rem;
   grid-row-gap: 2.5rem;
@@ -3697,6 +4564,11 @@ textarea.w-select {
   display: flex;
 }
 
+/*
+  Kolom textarea (isian banyak baris). resize: none menghilangkan pegangan
+  pengubah ukuran di pojok kanan bawah sehingga pengguna tidak bisa
+  menarik ukurannya.
+*/
 .inp-group__textarea {
   border-top: 1px #000;
   border-bottom-style: solid;
@@ -3728,6 +4600,11 @@ textarea.w-select {
   padding-top: 0.5625rem;
 }
 
+/*
+  Pesan sukses setelah form terkirim. Awalnya tersembunyi (opacity: 0 dan
+  pointer-events: none) dan menutupi form (position: absolute, inset: 0).
+  Dengan kelas is-active, ia terlihat (opacity: 1) dan bisa diklik.
+*/
 .contact-us-success {
   grid-column-gap: 2.5rem;
   grid-row-gap: 2.5rem;
@@ -3748,6 +4625,7 @@ textarea.w-select {
   pointer-events: auto;
 }
 
+/* Bagian hak cipta footer (footer__copy). */
 .footer__copy {
   border-right: 0px none var(--white-20);
   padding: 1.875rem 3.59375rem;
@@ -3755,11 +4633,19 @@ textarea.w-select {
   position: relative;
 }
 
+/*
+  Kelas "mobile-visible" dan "destination-mobile": disembunyikan secara bawaan
+  (display: none), lalu DITAMPILKAN di layar HP lewat media query di bagian
+  bawah file (max-width: 479px). Pasangannya, "mobile-hidden", baru
+  disembunyikan di media query itu. Begitulah cara membuat elemen yang hanya
+  tampil di HP atau hanya di desktop.
+*/
 .mobile-visible,
 .destination-mobile {
   display: none;
 }
 
+/* Kelas teks (.body-md-regular), jarak bawah, serta lebar (width-785). */
 .body-md-regular {
   letter-spacing: -0.5px;
   font-weight: 400;
@@ -3784,6 +4670,13 @@ textarea.w-select {
   max-width: 100%;
 }
 
+/*
+  HALAMAN LEGAL (syarat dan privasi), dipakai di TermsPage.jsx dan
+  PrivacyPage.jsx. Terdiri dari isi teks di kiri dan sidebar daftar isi
+  (legal-nav) di kanan. .legal-nav memakai position: sticky seperti sidebar
+  retreat. .legal-nav__link.is-active menandai bagian yang sedang dibaca
+  dengan garis kiri oranye (border-left-color) dan teks putih.
+*/
 .legal-content {
   border-top: 1px solid var(--white-10);
 }
@@ -3877,6 +4770,18 @@ textarea.w-select {
   color: var(--white-100);
 }
 
+/*
+  BANNER COOKIE, dipakai di CookieBanner.jsx.
+  .cookie awalnya tidak terlihat: opacity: 0, pointer-events: none, dan
+  bergeser sedikit ke bawah lewat transform: translate(0, 1rem).
+  transform mengubah posisi atau bentuk elemen tanpa menggeser elemen lain;
+  translate(x, y) menggeser sejauh x dan y. position: fixed dengan bottom,
+  left, right bernilai 0 menempelkannya di dasar layar. z-index: 10 menaruhnya
+  di atas isi halaman. Saat diberi kelas is-active, ia terlihat penuh,
+  bisa diklik, dan kembali ke posisi normal. transition: all 0.4s membuat
+  perpindahan itu berlangsung halus. Di CookieBanner.jsx, kelas is-active
+  dipasang lewat state visible.
+*/
 .cookie {
   z-index: 10;
   grid-column-gap: 2rem;
@@ -3912,6 +4817,11 @@ textarea.w-select {
   display: flex;
 }
 
+/*
+  Tombol tutup (X) banner cookie: ikon SVG dipasang sebagai background-image.
+  background-size: contain membuat gambar muat utuh di dalam kotak. Saat
+  :hover dan :active (ditekan) gambar ikonnya diganti ke versi lain.
+*/
 .btn-close {
   background-color: #0000;
   background-image: url("/icons/close.svg");
@@ -3937,12 +4847,25 @@ textarea.w-select {
   display: flex;
 }
 
+/*
+  Elemen yang hanya dipakai di layar HP (tombol burger dan menu mobile):
+  disembunyikan dulu di layar besar. Di media query di bawah, display-nya
+  diubah supaya tampil.
+*/
 .mobile-visible-inline,
 .header__burger,
 .mobile-menu {
   display: none;
 }
 
+/*
+  Latar intro (.intro__bg) dan garis pembatas statistik.
+  .statistic__border adalah garis hias: position: absolute dengan top/left/right
+  nol, tinggi 1px, dan warna putih tipis. Pada varian --right, inset: 1px 0 1px
+  auto berarti top 1px, right 0, bottom 1px, left auto (urutannya searah
+  jarum jam: atas, kanan, bawah, kiri), jadi garis berdiri tegak di kanan.
+  Kelas intro__bg tidak ditemukan dipakai di komponen React.
+*/
 .intro__bg {
   display: none;
   position: absolute;
@@ -3998,6 +4921,16 @@ textarea.w-select {
   inset: 1px 0 1px auto;
 }
 
+/*
+  GARIS HIAS (dec = decoration). Kelas ber-akhiran dec dipakai untuk garis
+  tipis pemisah yang dibuat dari kotak setebal 1px dengan background semi
+  transparan dan position: absolute. Pada elemen di bawah, calc(100% - 2px)
+  adalah hitungan CSS: tinggi seluruh induk dikurangi 2px. transform:
+  translate(-50%) menggeser elemen setengah lebarnya sendiri ke kiri, trik
+  untuk memusatkan sesuatu pada titik left: 50%. Garis hias header dipakai di
+  Header.jsx, kelas dec lain dipakai di FeaturedSection.jsx,
+  CombineSection.jsx, PractitionersSection.jsx, Footer.jsx, dan ContactsPage.jsx.
+*/
 .header__dec.header__dec--1 {
   background-color: var(--white-20);
   width: 100%;
@@ -4028,6 +4961,7 @@ textarea.w-select {
   left: 0;
 }
 
+/* Garis hias untuk bagian featured. */
 .featured__dec.featured__dec--1 {
   background-color: var(--white-10);
   height: 1px;
@@ -4095,6 +5029,7 @@ textarea.w-select {
   transform: translate(-50%);
 }
 
+/* Garis hias untuk bagian combine dan tiap langkahnya. */
 .combine__dec.combine__dec--1 {
   background-color: var(--white-10);
   height: 1px;
@@ -4126,6 +5061,7 @@ textarea.w-select {
   display: none;
 }
 
+/* Garis hias untuk bagian practitioners. */
 .practitioners__dec {
   background-color: var(--white-10);
   height: 1px;
@@ -4173,6 +5109,7 @@ textarea.w-select {
   display: none;
 }
 
+/* Garis hias untuk footer dan halaman kontak. */
 .footer-bottom__dec {
   background-color: var(--white-20);
   width: 100%;
@@ -4213,6 +5150,11 @@ textarea.w-select {
   right: 0;
 }
 
+/*
+  Potongan gambar latar intro (intro-bg-part, dipakai di IntroSection.jsx),
+  .z-index-3 (z-index: 4 dengan position: relative, supaya konten tampil di
+  atas potongan latar), dan .intro-bg-dark (lapisan gelap, awalnya display: none).
+*/
 .intro-bg-part.intro-bg-part--1 {
   display: block;
   position: absolute;
@@ -4245,6 +5187,10 @@ textarea.w-select {
   display: none;
 }
 
+/*
+  Tulisan kecil di footer "made by" (footer-made-by) dengan ikon logo sebagai
+  background-image, serta .footer__l (sisi kiri footer).
+*/
 .footer-made-by {
   grid-column-gap: 0.5rem;
   grid-row-gap: 0.5rem;
@@ -4276,16 +5222,43 @@ textarea.w-select {
   display: flex;
 }
 
+/*
+  ====================================================================
+  BAGIAN 5: MEDIA QUERY UNTUK HP (lebar layar maksimal 479px)
+  Satu blok @media besar yang berlangsung sampai sebelum BAGIAN 6 di bawah.
+  Semua aturan di dalamnya HANYA berlaku di layar selebar 479px atau lebih
+  kecil (HP). Aturannya memakai nama kelas yang sama dengan aturan desktop di
+  atas. Karena letaknya lebih bawah, aturan HP menang (menimpa) aturan desktop,
+  asalkan kekuatan selector-nya sama. Jadi cara membacanya: "di HP, kelas ini
+  tampil dengan nilai yang berbeda".
+  Tambahan: di rentang layar yang sama, fluid-typography.css mengubah ukuran
+  font html menjadi 16 * (100vw / 375), sehingga satuan rem ikut mengecil di HP.
+  Pola yang sering muncul di bawah:
+  - flex-flow: column menyusun anak ke bawah (bertumpuk) menggantikan susunan
+  berjajar di desktop. column-reverse menyusun ke bawah dengan urutan terbalik.
+  - aspect-ratio dan padding diganti ke ukuran HP.
+  - display: none menyembunyikan elemen yang tidak perlu di HP, dan elemen
+  berkelas mobile-visible ditampilkan.
+  ====================================================================
+*/
 @media screen and (max-width: 479px) {
+  /* Kontainer: padding kiri-kanan lebih kecil di HP (1.25rem). */
   .container {
     padding-left: 1.25rem;
     padding-right: 1.25rem;
   }
 
+  /* Judul besar (.h1) diperkecil. */
   .h1 {
     font-size: 7.625rem;
   }
 
+  /*
+    Intro di HP: background-image: none membuang gambar latar desktop (di HP
+    dipakai potongan gambar lain lewat kelas intro-bg-part). aspect-ratio
+    diganti ke 375 / 812 (bentuk layar HP), max-height membatasi tinggi, dan
+    overflow: hidden memotong yang keluar kotak.
+  */
   .intro {
     aspect-ratio: 375 / 812;
     background-image: none;
@@ -4310,6 +5283,12 @@ textarea.w-select {
     line-height: 100%;
   }
 
+  /*
+    Tombol intro di HP: menempel 1.5rem dari dasar kotak (position: absolute,
+    bottom: 1.5rem). Varian .mobile-visible.z-index-3 memakai height: 100svh.
+    Satuan svh (small viewport height) adalah 1% tinggi layar HP ketika bar
+    alamat browser masih tampak, jadi tinggi tidak terpotong oleh bar itu.
+  */
   .intro__button {
     padding-left: 1.5rem;
     padding-right: 1.5rem;
@@ -4330,6 +5309,10 @@ textarea.w-select {
     bottom: auto;
   }
 
+  /*
+    Tombol varian lebar penuh di HP (width: 100%). Link menu (header-nav__link)
+    diperbesar menjadi 2.8125rem.
+  */
   .btn-primary:where(.w-variant-a8690625-644e-5667-ae83-53408c6b0c16) {
     justify-content: center;
     align-items: center;
@@ -4342,12 +5325,21 @@ textarea.w-select {
     line-height: 100%;
   }
 
+  /*
+    Jarak atas dan bawah tiap section dikecilkan di HP (statistic-section,
+    about-section, featured-section, dan seterusnya, semuanya digabung dengan
+    padding-global).
+  */
   .statistic-section.padding-global {
     padding-top: 4rem;
     padding-bottom: 2rem;
     overflow: hidden;
   }
 
+  /*
+    Judul, kolom, dan baris di HP: lebar kolom menjadi 100% sehingga kolom
+    bertumpuk ke bawah. Kelas .row.mobile-column mengubah baris menjadi kolom.
+  */
   .head {
     margin-bottom: 2rem;
   }
@@ -4377,6 +5369,7 @@ textarea.w-select {
     margin-bottom: 1.5rem;
   }
 
+  /* Ukuran teks body dan judul h2 yang lebih kecil untuk layar HP. */
   .body-md {
     letter-spacing: -0.6px;
     font-size: 0.875rem;
@@ -4420,6 +5413,10 @@ textarea.w-select {
     line-height: 100%;
   }
 
+  /*
+    Statistik di HP: tiap kartu punya lebar tetap 21.25rem dan padding lebih
+    kecil. aspect-ratio gambar diganti agar pas di layar kecil.
+  */
   .statistic-item {
     width: 21.25rem;
     padding: 1.25rem;
@@ -4433,6 +5430,10 @@ textarea.w-select {
     line-height: 120%;
   }
 
+  /*
+    Bagian About di HP: dari grid 2 kolom menjadi flex satu kolom (flex-flow:
+    column) sehingga teks dan gambar bertumpuk.
+  */
   .about-section.padding-global {
     padding-top: 4rem;
     padding-bottom: 2rem;
@@ -4460,6 +5461,7 @@ textarea.w-select {
     grid-row-gap: 2rem;
   }
 
+  /* Ukuran teks dan judul (h3) yang lebih kecil, serta logo about di HP. */
   .body-xl {
     letter-spacing: -0.5px;
     font-size: 1.125rem;
@@ -4511,6 +5513,12 @@ textarea.w-select {
     display: grid;
   }
 
+  /*
+    Bagian Featured di HP: daftar kartu retreat menjadi satu kolom (flex-flow:
+    column). Garis pemisah pindah dari atas kartu ke bawah kartu
+    (border-bottom). Gambar kartu mengikuti lebar penuh (width: 100%) dengan
+    aspect-ratio baru.
+  */
   .featured-section.padding-global {
     padding-top: 4rem;
     padding-bottom: 2rem;
@@ -4570,6 +5578,10 @@ textarea.w-select {
     line-height: 100%;
   }
 
+  /*
+    Combine di HP: gambar latar diganti dengan versi HP (/images/combine-mobile.webp)
+    dan aspect-ratio 375 / 765.
+  */
   .combine {
     aspect-ratio: 375 / 765;
     background-image: url("/images/combine-mobile.webp");
@@ -4606,6 +5618,12 @@ textarea.w-select {
     font-size: 1rem;
   }
 
+  /*
+    Destination, How Works, dan Practitioners di HP. Pada .destination gambar
+    latar desktop dibuang. .how-works menjadi 2 kolom. .practitioners memakai
+    flex-flow: column-reverse dan daftar orangnya (practitioners-person)
+    berukuran lebar tetap 18.75rem.
+  */
   .destination {
     background-image: none;
     padding-top: 4rem;
@@ -4698,6 +5716,10 @@ textarea.w-select {
     width: 100%;
   }
 
+  /*
+    Footer di HP: jarak dikecilkan, gambar footer disembunyikan (display: none),
+    dan baris bawahnya bertumpuk.
+  */
   .footer {
     padding-top: 4rem;
   }
@@ -4728,6 +5750,16 @@ textarea.w-select {
     padding: 0.75rem 1.25rem;
   }
 
+  /*
+    Header di HP. backdrop-filter: blur(12px) membuat latar di belakang header
+    tampak buram. Panel menu (.header__r) menjadi layar penuh: position: fixed,
+    inset: 0, dan height: 100vh (100vh = setinggi layar). Awalnya display: none,
+    lalu tampil dengan display: flex jika punya kelas mobile-visible-flex.
+    Menu .header-nav tersusun ke bawah (flex-flow: column).
+    Catatan: Header.jsx tidak memberi kelas mobile-visible-flex pada .header__r,
+    jadi di HP elemen itu tetap tersembunyi. Menu HP yang dipakai adalah
+    .mobile-menu (lihat bagian bawah).
+  */
   .header {
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
@@ -4786,6 +5818,10 @@ textarea.w-select {
     display: flex;
   }
 
+  /*
+    Halaman retreat di HP: bagian intro, foto, dan breadcrumbs. white-space:
+    nowrap pada item breadcrumbs mencegah teks pindah baris.
+  */
   .retreat-page-intro.padding-global {
     border-bottom: 1px solid var(--white-10);
     padding-top: 3rem;
@@ -4816,6 +5852,12 @@ textarea.w-select {
     display: inline-flex;
   }
 
+  /*
+    Isi halaman retreat di HP: flex-flow: column-reverse membuat sidebar tampil
+    LEBIH DULU di atas deskripsi (urutan dibalik). Daftar fasilitas dan kalender
+    disesuaikan ke satu atau dua kolom. Pada kalender, grid-template-columns: 3rem
+    1fr berarti kolom pertama 3rem dan kolom kedua mengambil sisanya.
+  */
   .retreat-page-content {
     padding-bottom: 2.5rem;
   }
@@ -4891,6 +5933,7 @@ textarea.w-select {
     margin-top: 1rem;
   }
 
+  /* Bagian tim dan gambar di halaman retreat untuk HP. */
   .retreat-page-team {
     flex-flow: column;
     display: flex;
@@ -4915,6 +5958,13 @@ textarea.w-select {
     aspect-ratio: 335 / 320;
   }
 
+  /*
+    Sidebar info retreat di HP. position: static membatalkan sticky milik
+    desktop, jadi sidebar ikut mengalir biasa. Menu .retreat-page-info__nav
+    dibuat satu baris yang bisa digeser menyamping (white-space: nowrap dan
+    overflow: auto) dan menempel di bagian atas layar (position: sticky,
+    top: 0).
+  */
   .retreat-page-content__sidebar {
     width: 100%;
   }
@@ -4952,6 +6002,11 @@ textarea.w-select {
     margin-bottom: 1.5rem;
   }
 
+  /*
+    Halaman Coaches di HP: kartu pelatih dalam satu kolom. Kelas is-active pada
+    .coaches-person-info akan menampilkan panel info (opacity: 1). Kelas
+    is-active ini tidak ditemukan dipasang oleh kode React proyek ini.
+  */
   .coaches {
     flex-flow: column;
     margin-left: -1.25rem;
@@ -4981,6 +6036,12 @@ textarea.w-select {
     pointer-events: auto;
   }
 
+  /*
+    Halaman kontak dan formulir di HP: kolom bertumpuk dengan urutan dibalik
+    (column-reverse), jadi formulir (kolom kedua di ContactsPage.jsx) tampil di
+    atas dan gambar (kolom pertama) di bawah. Padding dikecilkan dan jarak form
+    disesuaikan.
+  */
   .contact-us__column {
     width: 100%;
     padding: 1.875rem 1.25rem;
@@ -5034,6 +6095,14 @@ textarea.w-select {
     padding: 0.75rem 1.25rem;
   }
 
+  /*
+    KELAS UTILITAS RESPONSIF.
+    - .mobile-hidden: DISEMBUNYIKAN di HP (display: none).
+    - .mobile-visible: DITAMPILKAN di HP (display: block). Di luar HP,
+    kelas ini disembunyikan (display: none) oleh aturan .mobile-visible yang ada lebih atas.
+    - .mobile-fw: lebar penuh di HP.
+    - .mobile-margin-...: jarak khusus HP.
+  */
   .mobile-margin-top-minus-8 {
     margin-top: -0.5rem;
   }
@@ -5055,6 +6124,10 @@ textarea.w-select {
     margin-bottom: 1rem;
   }
 
+  /*
+    Daftar destinasi versi HP (destination-mobile): menggantikan tampilan desktop
+    (.destination__code disembunyikan). Dipakai di DestinationSection.jsx.
+  */
   .destination__code {
     display: none;
   }
@@ -5087,6 +6160,10 @@ textarea.w-select {
     display: block;
   }
 
+  /*
+    Ukuran teks, jarak, dan sidebar halaman legal di HP. Sidebar daftar isi
+    (.legal-content__sidebar) disembunyikan di HP.
+  */
   .body-md-regular {
     letter-spacing: -0.6px;
     font-size: 1rem;
@@ -5122,6 +6199,10 @@ textarea.w-select {
     display: none;
   }
 
+  /*
+    Banner cookie di HP: tombol dan teks bertumpuk ke bawah, dan tombol tutup
+    (.cookie__close) ditaruh di pojok kanan atas (position: absolute).
+  */
   .cookie {
     grid-column-gap: 1.5rem;
     grid-row-gap: 1.5rem;
@@ -5147,6 +6228,13 @@ textarea.w-select {
     right: 0.75rem;
   }
 
+  /*
+    MENU HAMBURGER di HP (dipakai di Header.jsx).
+    .header__burger tampil di HP (display: block) dengan garis pemisah di kiri.
+    Ikon burger dibuat dari dua kotak tipis: .btn-burger__line setinggi 2px
+    dengan position: absolute di dalam .btn-burger__in. Garis kedua lebih pendek
+    (0.9375rem) dan ditempel di kanan (right: 0).
+  */
   .header__button {
     width: 100%;
   }
@@ -5194,6 +6282,14 @@ textarea.w-select {
     right: 0;
   }
 
+  /*
+    .mobile-menu: menu layar penuh untuk HP. Awalnya tidak terlihat (opacity: 0,
+    pointer-events: none) dan bergeser sedikit ke atas (transform: translate(0,
+    -1rem)). position: fixed dengan inset: 0 membuatnya menutupi layar.
+    min-height: 100svh menjaga tinggi minimal. Dengan kelas is-active (Header.jsx
+    memasangnya saat tombol burger ditekan), menu terlihat penuh, bisa diklik, dan
+    kembali ke posisi normal dengan transisi halus 0.4 detik (transition: all 0.4s).
+  */
   .mobile-menu {
     opacity: 0;
     pointer-events: none;
@@ -5217,6 +6313,11 @@ textarea.w-select {
     transform: translate(0);
   }
 
+  /*
+    Garis hias (dec) di HP: sebagian disembunyikan (display: none), sebagian
+    disesuaikan ukurannya. width: 200% berarti lebar dua kali lebar induk.
+    calc(100% - 2px) adalah lebar atau tinggi penuh dikurangi 2px.
+  */
   .header__dec.header__dec--2,
   .featured__dec,
   .featured__dec.featured__dec--5,
@@ -5278,6 +6379,13 @@ textarea.w-select {
     inset: 0 0 auto;
   }
 
+  /*
+    Potongan latar intro di HP. max-width: calc(100% + 8px) dengan right: -8px
+    menggeser tepi kanan elemen 8px keluar dari induknya (calc menghitung nilai
+    campuran persen dan piksel). .intro-bg-dark menjadi lapisan gelap tipis
+    (#0003 adalah hitam transparan 20%) yang menutupi area intro tanpa
+    menghalangi klik (pointer-events: none).
+  */
   .intro-bg-part.intro-bg-part--1.mobile-hidden {
     display: none;
   }
@@ -5306,6 +6414,10 @@ textarea.w-select {
     inset: 0;
   }
 
+  /*
+    Tulisan "made by" di footer versi HP: berada di tengah, diberi garis atas,
+    dan varian berkelas mobile-visible ditampilkan (display: flex).
+  */
   .footer-made-by {
     border-top: 1px solid var(--white-20);
     justify-content: center;
@@ -5321,6 +6433,16 @@ textarea.w-select {
   }
 }
 
+/*
+  BAGIAN 6: PENEMPATAN ITEM DI GRID LEWAT ID
+  Selector yang diawali # memilih elemen berdasarkan id. Id berawalan
+  w-node-... dibuat otomatis oleh Webflow dan dipasang di CombineSection.jsx
+  pada kotak .combine-step. Kotak itu berada di dalam .combine__steps yang
+  berupa grid 6 kolom. grid-area menentukan letak dan lebar item di grid, dan
+  "span 2" artinya membentang selebar 2 kolom (span 1 = 1 kolom).
+  Jadi di desktop kotak pertama selebar 2 kolom dan empat kotak lainnya
+  masing-masing 1 kolom.
+*/
 #w-node-_0fd1fee5-61de-d397-8ba0-18cea3a58873-a5f18ca8 {
   grid-area: span 1 / span 2 / span 1 / span 2;
 }
@@ -5332,6 +6454,11 @@ textarea.w-select {
   grid-area: span 1 / span 1 / span 1 / span 1;
 }
 
+/*
+  MEDIA QUERY HP untuk item grid tadi. grid-column: span 6 membuat kotak
+  pertama selebar seluruh 6 kolom (satu baris penuh), sedangkan span 3 membuat
+  tiap kotak lain selebar setengah baris (dua kotak per baris).
+*/
 @media screen and (max-width: 479px) {
   #w-node-_0fd1fee5-61de-d397-8ba0-18cea3a58873-a5f18ca8 {
     grid-column: span 6 / span 6;

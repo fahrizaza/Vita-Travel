@@ -1,40 +1,79 @@
+# =====================================================================
+# FILE .gitignore — "daftar barang yang TIDAK ikut dimasukkan ke Git"
+#
+# Git itu seperti mesin foto yang memotret isi proyek setiap kali kita commit.
+# File ini berisi daftar file/folder yang sengaja TIDAK ikut difoto, karena:
+#   - ukurannya besar dan bisa dibuat ulang (misalnya node_modules),
+#   - isinya rahasia (misalnya .env yang berisi password database),
+#   - isinya cuma sampah dari komputer/editor kita (misalnya .DS_Store).
+#
+# Cara membaca polanya:
+#   - "nama/"      = abaikan folder bernama itu (di folder mana pun).
+#   - "*.log"      = tanda bintang (*) artinya "apa saja", jadi semua file berakhiran .log.
+#   - "!nama"      = tanda seru (!) artinya PENGECUALIAN: file ini tetap ikut ke Git.
+#   - baris yang diawali "#" adalah komentar, tidak dibaca oleh Git.
+# =====================================================================
+
 # ---------- Dependensi ----------
+# node_modules berisi paket-paket hasil "npm install". Isinya ribuan file dan bisa
+# dibuat ulang kapan saja dengan "npm install", jadi tidak perlu disimpan di Git.
 node_modules/
 
 # ---------- Hasil build ----------
+# Folder hasil "npm run build" (website yang sudah dirakit siap online).
+# Tidak disimpan karena selalu bisa dibuat ulang dari kode sumbernya.
 dist/
+# dist-ssr = versi build untuk server (tidak dipakai, tapi tetap diabaikan untuk jaga-jaga).
 dist-ssr/
+# build = folder hasil build lain, misalnya hasil "flutter build" di folder mobile.
 build/
 
 # ---------- Rahasia: JANGAN pernah di-commit ----------
 # Alamat database dan kunci token disimpan di .env.
 # Yang di-commit hanya contohnya: backend/.env.example
+# .env = file rahasia berisi password database dan kunci JWT. Kalau ikut ke Git,
+# orang lain yang membuka repositori bisa mencurinya.
 .env
+# .env.* = semua variasinya, misalnya .env.local atau .env.production.
 .env.*
+# Tanda "!" = pengecualian. .env.example tetap ikut ke Git karena isinya cuma contoh
+# (tanpa password asli), supaya teman satu tim tahu variabel apa saja yang harus diisi.
 !.env.example
 
 # ---------- Berkas unggahan pengguna ----------
 # Foto listing, bukti transfer, dan foto destinasi hasil pemakaian aplikasi.
+# uploads = folder tempat backend menyimpan file yang diunggah pengguna.
 uploads/
+# uploads-test = folder unggahan khusus saat test otomatis dijalankan.
 uploads-test/
 
 # ---------- Log ----------
+# Log = catatan riwayat yang ditulis program saat berjalan. Isinya selalu berubah
+# dan tidak berguna untuk orang lain, jadi tidak disimpan.
 logs
+# Semua file yang namanya berakhiran .log.
 *.log
+# Catatan error dari npm (misalnya npm-debug.log.12345).
 npm-debug.log*
 
 # ---------- Editor & sistem operasi ----------
+# .vscode/* = pengaturan pribadi VS Code (tiap orang beda-beda), jadi diabaikan...
 .vscode/*
+# ...KECUALI extensions.json, yang berisi saran ekstensi untuk semua anggota tim.
 !.vscode/extensions.json
+# .idea = folder pengaturan editor JetBrains (WebStorm, Android Studio, dll).
 .idea/
+# .DS_Store = file "sampah" yang dibuat otomatis oleh macOS di setiap folder.
 .DS_Store
 
 # ---------- Perkakas lokal ----------
+# Folder milik alat bantu desain yang hanya dipakai di komputer ini.
 .vibecode/
 .impeccable/
 
 # ---------- Status penyebaran ----------
 # Dibuat Netlify/Vercel saat folder ini ditautkan ke sebuah proyek. Isinya hanya
 # penanda proyek mana yang dipakai, dan berbeda antar komputer.
+# Netlify dan Vercel adalah layanan untuk meng-online-kan website (hosting).
 .netlify/
 .vercel/

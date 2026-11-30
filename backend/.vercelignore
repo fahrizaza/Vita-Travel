@@ -1,0 +1,29 @@
+# Berkas ini memberi tahu Vercel apa yang TIDAK perlu ikut diunggah saat deploy.
+#
+# KENAPA PERLU?
+#   Vercel mengemas seluruh isi folder proyek menjadi satu bundel fungsi. Semakin
+#   besar bundelnya, semakin lambat deploy dan semakin cepat memakan batas ukuran.
+#   Isi di bawah ini tidak dipakai saat API berjalan di Vercel, jadi aman dibuang.
+#
+# CATATAN PENTING: certs/aiven-ca.pem TIDAK boleh diabaikan.
+#   Berkas itu dipakai config.js untuk memverifikasi sertifikat Aiven. Kalau ikut
+#   dibuang, koneksi database akan gagal dengan pesan "self-signed certificate".
+#
+# CATATAN TENTANG GARIS MIRING DI DEPAN:
+#   - "uploads/"    -> cocok di KEDALAMAN MANA PUN, termasuk public/uploads/.
+#   - "/uploads/"   -> hanya folder uploads di AKAR proyek.
+#   Kita memakai bentuk kedua, karena public/uploads/ justru HARUS ikut terunggah:
+#   di sanalah gambar contoh disajikan sebagai berkas statis.
+
+# Gambar hasil unggahan lokal di akar proyek (isi kerja, bukan aset yang disajikan).
+# Salinannya ada di public/uploads/ dan itulah yang dipakai saat deploy.
+/uploads/
+/uploads-test/
+
+# Berkas contoh dan catatan yang tidak dipakai saat API berjalan.
+*.md
+.env.example
+
+# Hasil uji tidak perlu ikut, tetapi berkas ujinya sendiri boleh ikut
+# (tidak berbahaya, dan membantu kalau nanti ingin menjalankan tes dari deployment).
+coverage/

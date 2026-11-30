@@ -1,26 +1,77 @@
+/*
+  ====================================================================
+  FILE: fluid-typography.css
+  UNTUK APA : Membuat seluruh tampilan "mengalir" (fluid) mengikuti lebar layar. File ini
+    mengatur ukuran huruf elemen html (akar halaman), dan itu menentukan ukuran satuan rem.
+  DIPAKAI DI : di-import oleh src/main.jsx setelah webflow-shared.css dan inter.css,
+    sebelum app.css dan overrides.css. Berlaku untuk semua halaman, karena yang diatur
+    adalah elemen paling atas (html).
+  ALUR SINGKAT :
+    1. Satuan rem = "ukuran huruf elemen html". Kalau html berukuran 16px, maka 1rem = 16px,
+       2.5rem = 40px, dan seterusnya. Banyak ukuran di webflow-shared.css dan app.css
+       ditulis dalam rem (jarak, lebar, tinggi, ukuran huruf).
+    2. Jadi kalau ukuran huruf html ikut berubah mengikuti lebar layar, SEMUA ukuran
+       berbasis rem ikut membesar atau mengecil dengan perbandingan yang sama. Desain
+       tampil seperti dipotret ulang dengan skala berbeda.
+    3. Rumusnya: ukuran html = 16 x (lebar layar / lebar acuan). Di lebar acuan, hasilnya
+       tepat 16px. Aturan @media di bawah mengganti lebar acuan sesuai rentang layar.
+    4. Semua aturan di sini menarget selector yang sama (html), jadi kalau lebih dari satu
+       berlaku bersamaan, yang ditulis PALING AKHIR menang.
+  ====================================================================
+*/
 /* Fluid responsive: every rem-based size scales with the viewport width. */
+/*
+  Aturan dasar (berlaku bila tidak ditimpa aturan @media di bawah). html = elemen akar halaman.
+  font-size = ukuran huruf. calc() = menghitung nilai langsung di CSS.
+  100vw = 100% lebar jendela browser (vw = viewport width, 1vw = 1 persen lebar jendela).
+  (100vw / 1440) = lebar jendela dibagi 1440. Dikali 16 hasilnya adalah ukuran dalam
+  piksel: pada jendela selebar 1440px hasilnya tepat 16px. Jendela lebih sempit memberi
+  angka lebih kecil, misalnya lebar 1024px: 16 x 1024 / 1440 = sekitar 11,4px.
+*/
 html {
   font-size: calc(16 * (100vw / 1440));
 }
 
+/*
+  @media = media query, yaitu aturan bersyarat: isi di dalam kurung kurawal hanya berlaku
+  kalau kondisinya terpenuhi. (max-width: 479px) = lebar jendela paling besar 479px, yaitu
+  ukuran ponsel. Di sini lebar acuannya 375 (lebar ponsel umum), jadi pada lebar 375px
+  ukuran html tepat 16px. Aturan ini ditulis setelah aturan dasar sehingga menimpanya.
+*/
 @media (max-width: 479px) {
   html {
     font-size: calc(16 * (100vw / 375));
   }
 }
 
+/*
+  (min-width: 1440px) = lebar jendela 1440px atau lebih. Ukuran dikunci tetap 16px, jadi
+  layar yang lebih lebar tidak membuat tampilan terus membesar. Ditulis setelah aturan
+  dasar dan aturan ponsel, jadi menang di rentang ini.
+*/
 @media (min-width: 1440px) {
   html {
     font-size: 16px;
   }
 }
 
+/*
+  (min-width: 1920px) = layar sangat lebar. Ukuran kembali mengikuti lebar layar dengan
+  lebar acuan 1920, jadi 16px pas di 1920px dan terus membesar di atasnya.
+*/
 @media (min-width: 1920px) {
   html {
     font-size: calc(16 * (100vw / 1920));
   }
 }
 
+/*
+  (min-width: 1024px) and (max-height: 800px) = dua syarat sekaligus ("and"): lebar jendela
+  minimal 1024px DAN tinggi jendela paling besar 800px (misalnya layar laptop yang pendek).
+  Ukuran dikecilkan: 14 (bukan 16) dibagi acuan 1440, supaya tampilan lebih kecil dan
+  lebih banyak yang muat di layar yang tidak tinggi. Karena ditulis paling akhir, aturan
+  ini menang atas aturan lebar 1440 dan 1920 di atas kalau syaratnya terpenuhi.
+*/
 @media (min-width: 1024px) and (max-height: 800px) {
   html {
     font-size: calc(14 * (100vw / 1440));

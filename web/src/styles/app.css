@@ -1,50 +1,136 @@
 /*! normalize.css v8.0.1 | MIT License | github.com/necolas/normalize.css */
+/*
+  ====================================================================
+  FILE: app.css
+  UNTUK APA : Kumpulan aturan gaya (CSS) tambahan untuk seluruh website Vita Travel.
+    Isinya, berurutan dari atas ke bawah:
+    (1) "reset" dari normalize.css, supaya tampilan dasar tag HTML sama di semua browser;
+    (2) reset kecil milik situs (margin, daftar, tombol, form);
+    (3) efek hover/fokus untuk tombol, menu burger, header, dan footer;
+    (4) gaya carousel (kelas yang berawalan slick-);
+    (5) aturan untuk layar ponsel (@media) dan hiasan halaman retreat/pelatih;
+    (6) gaya formulir kontak (kolom input, pesan error, pesan sukses).
+  DIPAKAI DI : di-import oleh src/main.jsx, sesudah webflow-shared.css, inter.css, dan
+    fluid-typography.css, tetapi sebelum overrides.css. Kelasnya (mis. .btn-primary,
+    .header, .coaches-person) dipakai oleh komponen di src/components dan halaman di src/pages.
+  ALUR SINGKAT : browser membaca CSS dari atas ke bawah. Kalau dua aturan menarget elemen
+    yang sama dengan "kekuatan" (specificity) yang sama, aturan yang muncul PALING AKHIR menang.
+    Karena itu urutan import di main.jsx penting: file ini menambah/menimpa aturan
+    webflow-shared.css, dan overrides.css menimpa file ini lagi.
+    Di baris paling bawah ada sourceMappingURL: tanda bahwa file ini hasil kompilasi.
+
+  CARA BACA CSS untuk pemula:
+    selector { properti: nilai; }
+    - selector = "siapa yang diberi gaya". .nama = elemen dengan class="nama";
+      nama tanpa titik = tag HTML (mis. body, h1); #nama = elemen dengan id.
+    - spasi antar selector (.a .b) = .b yang berada DI DALAM .a.
+    - koma (.a, .b) = dua selector berbagi isi aturan yang sama.
+    - properti: nilai = "ubah hal ini menjadi itu", mis. margin: 0 = jarak luar nol.
+    - rem = satuan ukuran yang mengikuti ukuran huruf elemen html. Ukuran html diatur
+      di fluid-typography.css, jadi 1rem ikut membesar/mengecil mengikuti lebar layar.
+  ====================================================================
+*/
+/*
+  BAGIAN 1: reset dari normalize.css. Tiap browser punya gaya bawaan sendiri untuk tag
+  HTML (jarak, ukuran huruf, dll.) yang sedikit berbeda-beda. Normalize merapikan
+  perbedaan itu supaya tampilan sama di semua browser.
+  Catatan: baris berawalan -webkit-, -moz-, atau -ms- disebut "vendor prefix", yaitu
+  versi khusus browser tertentu (webkit = Chrome/Safari, moz = Firefox, ms = Microsoft).
+  Biasanya ditulis dua kali: versi berawalan dulu, lalu versi standar di bawahnya.
+  Browser memakai versi yang dimengertinya.
+
+  html = seluruh halaman. line-height: 1.15 = tinggi satu baris teks adalah 1,15 kali
+  ukuran huruf (angka tanpa satuan = kelipatan ukuran huruf). -webkit-text-size-adjust:
+  100% = melarang iPhone memperbesar teks sendiri saat layar diputar mendatar.
+*/
 html {
   line-height: 1.15;
   -webkit-text-size-adjust: 100%;
 }
+/* body = isi halaman. margin: 0 menghapus jarak bawaan di tepi halaman. */
 body {
   margin: 0;
 }
+/*
+  main = area isi utama. display: block memastikan ia tampil sebagai blok penuh
+  (browser lama memperlakukannya berbeda).
+*/
 main {
   display: block;
 }
+/*
+  h1 = judul terbesar. font-size: 2em = dua kali ukuran huruf induknya (em = relatif
+  terhadap ukuran huruf induk). margin: 0.67em 0 = jarak atas-bawah 0,67em, kiri-kanan 0.
+  Aturan ini diberikan supaya h1 konsisten di semua browser.
+*/
 h1 {
   font-size: 2em;
   margin: 0.67em 0;
 }
+/*
+  hr = garis pemisah horizontal. box-sizing: content-box = lebar/tinggi tidak termasuk
+  border dan padding. height: 0 dan overflow: visible dipakai untuk menyamakan tampilannya
+  di Firefox.
+*/
 hr {
   -webkit-box-sizing: content-box;
   box-sizing: content-box;
   height: 0;
   overflow: visible;
 }
+/*
+  pre = blok teks apa adanya (biasanya kode). font-family: monospace, monospace sengaja
+  ditulis dua kali: ini trik agar ukuran huruf kode tidak mengecil aneh di beberapa
+  browser. font-size: 1em = sama dengan ukuran huruf induk.
+*/
 pre {
   font-family: monospace, monospace;
   font-size: 1em;
 }
+/*
+  a = link. background-color: transparent = latar tembus pandang (menghapus latar abu-abu
+  yang dulu muncul pada link aktif di browser lama).
+*/
 a {
   background-color: transparent;
 }
+/*
+  abbr[title] = tag singkatan yang punya atribut title. Garis bawah putus-putus dipakai
+  sebagai petunjuk bahwa teksnya punya penjelasan saat disorot. border-bottom: none
+  menghapus garis bawah bawaan lama; text-decoration ditulis dua kali (versi berawalan
+  -webkit- dan versi standar).
+*/
 abbr[title] {
   border-bottom: none;
   text-decoration: underline;
   -webkit-text-decoration: underline dotted;
   text-decoration: underline dotted;
 }
+/* b dan strong = teks tebal. font-weight: bolder = satu tingkat lebih tebal dari induknya. */
 b,
 strong {
   font-weight: bolder;
 }
+/*
+  code, kbd, samp = teks kode, tombol keyboard, dan contoh keluaran program. Fontnya
+  monospace (lebar huruf sama), dan trik "monospace, monospace" dipakai seperti pada pre.
+*/
 code,
 kbd,
 samp {
   font-family: monospace, monospace;
   font-size: 1em;
 }
+/* small = teks kecil. 80% = delapan puluh persen dari ukuran huruf induknya. */
 small {
   font-size: 80%;
 }
+/*
+  sub (subskrip, huruf kecil di bawah) dan sup (superskrip, huruf kecil di atas) diberi
+  ukuran 75% dan line-height: 0 agar tidak membuat jarak antar baris melebar.
+  position: relative dan vertical-align: baseline dipakai supaya posisinya bisa digeser
+  dengan properti bottom/top di bawah.
+*/
 sub,
 sup {
   font-size: 75%;
@@ -52,15 +138,26 @@ sup {
   position: relative;
   vertical-align: baseline;
 }
+/* sub digeser turun 0,25em dari posisi normalnya. */
 sub {
   bottom: -0.25em;
 }
+/* sup digeser naik 0,5em (top negatif = naik). */
 sup {
   top: -0.5em;
 }
+/*
+  img = gambar. border-style: none menghapus garis tepi yang muncul pada gambar di dalam
+  link pada browser lama.
+*/
 img {
   border-style: none;
 }
+/*
+  Kontrol form (tombol, kolom isian, dropdown, area teks): font-family: inherit = pakai
+  jenis huruf yang sama dengan sekitarnya (bukan huruf bawaan form), font-size: 100% = sama
+  dengan induk, margin: 0 = hapus jarak luar bawaan browser tertentu.
+*/
 button,
 input,
 optgroup,
@@ -71,20 +168,37 @@ textarea {
   line-height: 1.15;
   margin: 0;
 }
+/*
+  button dan input: overflow: visible agar bagian yang melebihi kotak tidak terpotong di
+  browser lama (IE/Edge).
+*/
 button,
 input {
   overflow: visible;
 }
+/*
+  button dan select: text-transform: none = jangan ubah huruf menjadi kapital otomatis
+  (Firefox/Edge lama melakukannya).
+*/
 button,
 select {
   text-transform: none;
 }
+/*
+  Tombol berbagai jenis: -webkit-appearance: button membuat tombol di iOS/Safari bisa
+  diberi gaya biasa seperti tombol lain. [type="button"] = selector atribut: elemen yang
+  atribut type-nya bernilai "button".
+*/
 [type="button"],
 [type="reset"],
 [type="submit"],
 button {
   -webkit-appearance: button;
 }
+/*
+  ::-moz-focus-inner = bagian dalam tombol di Firefox yang menggambar garis putus-putus
+  saat difokuskan. Aturan ini menghapus border dan padding bawaannya.
+*/
 [type="button"]::-moz-focus-inner,
 [type="reset"]::-moz-focus-inner,
 [type="submit"]::-moz-focus-inner,
@@ -92,15 +206,30 @@ button::-moz-focus-inner {
   border-style: none;
   padding: 0;
 }
+/*
+  :-moz-focusring = tombol yang sedang difokuskan lewat keyboard (di Firefox). Diberi
+  outline (garis luar) 1px putus-putus berwarna ButtonText (warna teks tombol bawaan sistem)
+  supaya pengguna keyboard tahu tombol mana yang aktif.
+*/
 [type="button"]:-moz-focusring,
 [type="reset"]:-moz-focusring,
 [type="submit"]:-moz-focusring,
 button:-moz-focusring {
   outline: 1px dotted ButtonText;
 }
+/*
+  fieldset = pengelompok isian form. padding: 0.35em 0.75em 0.625em = jarak dalam
+  berurutan atas, kanan-kiri, bawah.
+*/
 fieldset {
   padding: 0.35em 0.75em 0.625em;
 }
+/*
+  legend = judul untuk fieldset. display: table + max-width: 100% + white-space: normal
+  dipakai agar teksnya bisa turun baris dengan benar dan tidak keluar dari kotak.
+  box-sizing: border-box = lebar/tinggi sudah termasuk border dan padding.
+  color: inherit = ikut warna induk.
+*/
 legend {
   -webkit-box-sizing: border-box;
   box-sizing: border-box;
@@ -110,51 +239,93 @@ legend {
   padding: 0;
   white-space: normal;
 }
+/* progress = bilah kemajuan. vertical-align: baseline meluruskannya dengan garis dasar teks. */
 progress {
   vertical-align: baseline;
 }
+/*
+  textarea = kolom teks panjang. overflow: auto = munculkan scrollbar hanya saat isinya
+  melebihi kotak.
+*/
 textarea {
   overflow: auto;
 }
+/*
+  Checkbox dan radio: ukuran dihitung dengan border-box dan tanpa padding, supaya
+  ukurannya konsisten.
+*/
 [type="checkbox"],
 [type="radio"] {
   -webkit-box-sizing: border-box;
   box-sizing: border-box;
   padding: 0;
 }
+/*
+  Tombol panah naik-turun kecil pada input type="number" (Chrome): height: auto agar
+  ukurannya wajar.
+*/
 [type="number"]::-webkit-inner-spin-button,
 [type="number"]::-webkit-outer-spin-button {
   height: auto;
 }
+/*
+  Kolom pencarian input type="search": dibuat tampil seperti kolom teks biasa
+  (-webkit-appearance: textfield) dan outline-offset: -2px menggeser garis fokus ke dalam.
+*/
 [type="search"] {
   -webkit-appearance: textfield;
   outline-offset: -2px;
 }
+/* Hilangkan hiasan bawaan kolom pencarian di Chrome/Safari (ikon kaca pembesar/tanda X). */
 [type="search"]::-webkit-search-decoration {
   -webkit-appearance: none;
 }
+/*
+  Tombol "pilih berkas" pada input file di Chrome/Safari: tampil seperti tombol biasa dan
+  font: inherit membuatnya memakai huruf yang sama dengan sekitarnya.
+*/
 ::-webkit-file-upload-button {
   -webkit-appearance: button;
   font: inherit;
 }
+/* details = blok yang bisa dibuka-tutup. display: block untuk browser lama. */
 details {
   display: block;
 }
+/* summary = judul untuk details. display: list-item agar segitiga pembuka tampil. */
 summary {
   display: list-item;
 }
+/*
+  template = tag wadah yang tidak boleh tampil. display: none = elemen disembunyikan
+  sepenuhnya (tidak memakan tempat).
+*/
 template {
   display: none;
 }
+/* Elemen berstatus hidden (atribut HTML hidden) disembunyikan sepenuhnya. */
 [hidden] {
   display: none;
 }
+/*
+  BAGIAN 2: reset kecil milik situs sendiri (di luar normalize.css).
+
+  body dan html: padding 0 (tanpa jarak dalam); margin: 0 auto = jarak atas-bawah 0,
+  kiri-kanan otomatis (rata tengah kalau lebarnya dibatasi); text-decoration: none =
+  tanpa garis bawah.
+*/
 body,
 html {
   padding: 0;
   margin: 0 auto;
   text-decoration: none;
 }
+/*
+  Tombol, input, dan textarea: outline: 0 menghapus garis luar saat difokuskan (catatan:
+  ini juga menghapus penanda fokus keyboard, jadi perlu gaya fokus pengganti), border-radius: 0
+  menghapus sudut membulat bawaan, -webkit-appearance: none menghapus tampilan bawaan
+  iOS/Safari.
+*/
 button,
 input,
 textarea {
@@ -162,6 +333,10 @@ textarea {
   border-radius: 0;
   -webkit-appearance: none;
 }
+/*
+  Judul h1 sampai h5 dan paragraf p: hapus margin bawaan (0) dan paksa tebal normal (400).
+  Jaraknya nanti diatur lewat class lain.
+*/
 h1,
 h2,
 h3,
@@ -171,33 +346,69 @@ p {
   margin: 0;
   font-weight: 400;
 }
+/* ul = daftar berpoin. Hapus margin dan padding (jarak dalam) bawaan. */
 ul {
   margin: 0;
   padding: 0;
 }
+/* ul li = butir daftar. list-style-type: none menghapus titik/poin bawaan. */
 ul li {
   list-style-type: none;
 }
+/*
+  .is-ovh = singkatan "overflow hidden". overflow: hidden memotong isi yang keluar dari
+  kotak. Catatan: class ini tidak ditemukan dipakai di komponen React (hanya ada di CSS
+  warisan Webflow).
+*/
 .is-ovh {
   overflow: hidden;
 }
+/*
+  TOMBOL UTAMA (.btn-primary, dipakai oleh komponen Button.jsx dan tombol Submit di
+  ContactPanel.jsx).
+  Cara baca selector: ".btn-primary:hover .button-sm" = .button-sm (teks tombol) yang
+  berada di dalam .btn-primary ketika kursor sedang menunjuk tombol (:hover). ":focus" =
+  ketika tombol sedang dipilih (mis. ditekan Tab atau diklik). Koma = dua kondisi itu
+  berbagi aturan yang sama.
+  var(--white-100) = memakai custom property (variabel CSS). Nilainya dibuat di
+  webflow-shared.css pada :root, yaitu warna putih. Dengan variabel, warna cukup diubah
+  di satu tempat.
+  Hasil: teks tombol berubah menjadi putih saat disorot/difokuskan.
+*/
 .btn-primary:focus .button-sm,
 .btn-primary:hover .button-sm {
   color: var(--white-100);
 }
+/*
+  Saat disorot/difokuskan, ikon bintang di dalam tombol (path = bagian bentuk dalam SVG)
+  juga diubah warnanya menjadi putih lewat properti fill (warna isi bentuk SVG).
+*/
 .btn-primary:focus .btn-icon svg path,
 .btn-primary:hover .btn-icon svg path {
   fill: var(--white-100);
 }
+/*
+  Tombol yang dinonaktifkan (:disabled, atribut disabled): latar dibuat putih transparan
+  10% (--white-10).
+*/
 .btn-primary:disabled {
   background: var(--white-10);
 }
+/* Teks tombol nonaktif memakai putih transparan 20% supaya terlihat redup. */
 .btn-primary:disabled .button-sm {
   color: var(--white-20);
 }
+/* Ikon tombol nonaktif ikut redup (fill putih transparan 20%). */
 .btn-primary:disabled .btn-icon svg path {
   fill: var(--white-20);
 }
+/*
+  MENU BURGER (.btn-burger, tombol tiga garis di header; dipakai di Header.jsx).
+  .btn-burger__line = garis-garis di dalamnya.
+  transition: all 0.4s = setiap perubahan nilai properti dianimasikan halus selama 0,4
+  detik (all = semua properti). transform: rotate(0) = posisi awal tanpa diputar; nilai
+  awal ini perlu ada supaya perubahan ke posisi miring di bawah bisa dianimasikan.
+*/
 .btn-burger__line {
   -webkit-transition: all 0.4s;
   transition: all 0.4s;
@@ -205,139 +416,227 @@ ul li {
   -ms-transform: rotate(0);
   transform: rotate(0);
 }
+/*
+  Saat tombol punya class is-active (menu sedang terbuka, di-set oleh Header.jsx), garis
+  dilebarkan menjadi 1,5rem.
+*/
 .btn-burger.is-active .btn-burger__line {
   width: 1.5rem;
 }
+/* Garis pertama: top: 4px lalu diputar 135 derajat (rotate(135deg)). */
 .btn-burger.is-active .btn-burger__line:nth-child(1) {
   top: 4px;
   -webkit-transform: rotate(135deg);
   -ms-transform: rotate(135deg);
   transform: rotate(135deg);
 }
+/*
+  Garis kedua: top: 4px yang sama lalu diputar -135 derajat. Dua garis yang saling
+  menyilang ini membentuk tanda X (ikon tutup menu).
+*/
 .btn-burger.is-active .btn-burger__line:nth-child(2) {
   top: 4px;
   -webkit-transform: rotate(-135deg);
   -ms-transform: rotate(-135deg);
   transform: rotate(-135deg);
 }
+/*
+  LINK MENU DI HEADER (.header-nav__link, Header.jsx). Warna berubah halus selama 0,2 detik
+  (transition: all 0.2s).
+*/
 .header-nav__link {
   -webkit-transition: all 0.2s;
   transition: all 0.2s;
 }
+/* Saat disorot, warna teks menjadi warna aksen jingga (--brand-accent). */
 .header-nav__link:hover {
   color: var(--brand-accent);
 }
+/* Saat difokuskan/diklik, warna menjadi --button-clicked (jingga yang lebih gelap). */
 .header-nav__link:focus {
   color: var(--button-clicked);
 }
+/*
+  Header yang sedang "aktif" (Header.jsx memberi is-active ketika halaman sudah digulir):
+  backdrop-filter: blur(12px) mengaburkan apa pun yang ada di belakang header, seperti
+  kaca buram. Ditulis dua kali (-webkit- dan standar).
+*/
 .header.is-active {
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
+/*
+  TOMBOL AKSEN DI HEADER (.header__accent, link ke bagian retreat di Header.jsx):
+  teks .button-sm di dalamnya beranimasi halus 0,2 detik...
+*/
 .header__accent .button-sm {
   -webkit-transition: all 0.2s;
   transition: all 0.2s;
 }
+/* ...menjadi jingga saat disorot... */
 .header__accent .button-sm:hover {
   color: var(--brand-accent);
 }
+/* ...dan jingga gelap saat difokuskan. */
 .header__accent .button-sm:focus {
   color: var(--button-clicked);
 }
+/*
+  LOGO DI HEADER (.header__l, link logo di Header.jsx). font-size: 0 menghilangkan celah
+  kecil akibat spasi antar elemen inline di sekitar logo (trik umum).
+*/
 .header__l {
   font-size: 0;
 }
+/* Saat logo disorot, bentuk ikon logo (path SVG) diwarnai jingga lewat fill. */
 .header__l:hover .header-logo__icon path {
   fill: var(--brand-accent);
 }
+/* Saat logo disorot, tulisan logo juga menjadi jingga. */
 .header__l:hover .header-logo__title {
   color: var(--brand-accent);
 }
+/* Saat logo difokuskan, ikon diwarnai jingga gelap. */
 .header__l:focus .header-logo__icon path {
   fill: var(--button-clicked);
 }
+/* Saat logo difokuskan, tulisan logo menjadi jingga gelap. */
 .header__l:focus .header-logo__title {
   color: var(--button-clicked);
 }
+/* Tulisan logo berubah warna secara halus (transition 0,2 detik) agar tidak berkedip. */
 .header__l .header-logo__title {
   -webkit-transition: all 0.2s;
   transition: all 0.2s;
 }
+/* Ikon logo juga berubah warna secara halus. */
 .header__l .header-logo__icon path {
   -webkit-transition: all 0.2s;
   transition: all 0.2s;
 }
+/*
+  .w-embed = pembungkus SVG hasil ekspor Webflow. display: flex membuat isinya sebaris
+  dan rapi (flex = tata letak fleksibel; versi -webkit-box dan -ms-flexbox adalah penulisan
+  untuk browser lama).
+*/
 .header__l .header-logo .w-embed {
   display: -webkit-box;
   display: -ms-flexbox;
   display: flex;
 }
+/* FOOTER (Footer.jsx). Link kontak di footer: perubahan warna dianimasikan halus 0,2 detik... */
 .footer-top__contact .color-white {
   -webkit-transition: all 0.2s;
   transition: all 0.2s;
 }
+/* ...menjadi jingga saat disorot... */
 .footer-top__contact .color-white:hover {
   color: var(--brand-accent);
 }
+/* ...dan jingga gelap saat difokuskan. */
 .footer-top__contact .color-white:focus {
   color: var(--button-clicked);
 }
+/* Link navigasi di footer (.footer-top__link): animasi perubahan warna 0,2 detik. */
 .footer-top__link .color-white {
   -webkit-transition: all 0.2s;
   transition: all 0.2s;
 }
+/* Saat link footer disorot, warnanya jingga. */
 .footer-top__link .color-white:hover {
   color: var(--brand-accent);
 }
+/*
+  Saat link footer disorot, bagian teks redup di dalamnya (.color-white-40) menjadi putih
+  penuh (--white-100).
+*/
 .footer-top__link .color-white:hover .color-white-40 {
   color: var(--white-100);
 }
+/* Saat link footer difokuskan, warnanya jingga gelap. */
 .footer-top__link .color-white:focus {
   color: var(--button-clicked);
 }
+/* Saat difokuskan, bagian teks redup di dalamnya juga menjadi putih penuh. */
 .footer-top__link .color-white:focus .color-white-40 {
   color: var(--white-100);
 }
+/* Teks redup (.color-white-40) di dalam link footer beranimasi halus 0,2 detik. */
 .footer-top__link .color-white-40 {
   -webkit-transition: all 0.2s;
   transition: all 0.2s;
 }
+/*
+  Link di bagian bawah footer (.footer-bottom__link): teks .color-white-60 beranimasi
+  halus 0,2 detik...
+*/
 .footer-bottom__link .color-white-60 {
   -webkit-transition: all 0.2s;
   transition: all 0.2s;
 }
+/* ...menjadi jingga saat disorot... */
 .footer-bottom__link .color-white-60:hover {
   color: var(--brand-accent);
 }
+/* ...dan jingga gelap saat difokuskan. */
 .footer-bottom__link .color-white-60:focus {
   color: var(--button-clicked);
 }
+/*
+  LOGO DI FOOTER (.footer-logo, Footer.jsx). font-size: 0 menghilangkan celah spasi, dan
+  perubahan warna dianimasikan halus 0,2 detik.
+*/
 .footer-logo {
   font-size: 0;
   -webkit-transition: all 0.2s;
   transition: all 0.2s;
 }
+/* Saat logo footer disorot, warna jadi jingga... */
 .footer-logo:hover {
   color: var(--brand-accent);
 }
+/* ...termasuk ikon logonya (path SVG, lewat fill). */
 .footer-logo:hover .footer-logo__icon path {
   fill: var(--brand-accent);
 }
+/* Saat difokuskan, warna jadi jingga gelap... */
 .footer-logo:focus {
   color: var(--button-clicked);
 }
+/* ...termasuk ikon logonya. */
 .footer-logo:focus .footer-logo__icon path {
   fill: var(--button-clicked);
 }
+/* Ikon logo footer berubah warna dengan animasi halus. */
 .footer-logo__icon path {
   -webkit-transition: all 0.2s;
   transition: all 0.2s;
 }
+/* Pembungkus SVG di logo footer ditampilkan dengan flex (sama seperti di header). */
 .footer-logo .w-embed {
   display: -webkit-box;
   display: -ms-flexbox;
   display: flex;
 }
+/*
+  CAROUSEL (slider). Kelas berawalan slick- berasal dari library "slick", carousel yang
+  dipakai situs Webflow aslinya. Di proyek ini carousel ditulis ulang di
+  src/components/ui/Carousel.jsx tanpa library itu, tetapi Carousel.jsx memakai nama class
+  yang sama, jadi CSS ini tetap dipakai. Susunan elemennya:
+  .slick-slider > .slick-list > .slick-track > .slick-slide
+  (slider = pembungkus luar, list = jendela yang memotong, track = "rel" berisi semua
+  slide berjajar, slide = satu halaman/kartu).
+
+  .slick-slider = pembungkus luar carousel.
+  position: relative = jadi patokan posisi bagi elemen anak yang memakai position: absolute.
+  display: block = tampil sebagai blok penuh. box-sizing: border-box = lebar/tinggi sudah
+  termasuk border dan padding.
+  -webkit-touch-callout: none = matikan menu tekan-lama di iOS.
+  user-select: none (dan versi berawalan) = teks tidak bisa diblok saat digeser.
+  touch-action: pan-y = di layar sentuh, hanya gerakan vertikal (scroll) yang diserahkan ke
+  browser; geser ke samping diurus carousel.
+  -webkit-tap-highlight-color: transparent = hilangkan kilatan abu-abu saat disentuh di ponsel.
+*/
 .slick-slider {
   position: relative;
   display: block;
@@ -352,6 +651,10 @@ ul li {
   touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;
 }
+/*
+  .slick-list = "jendela" carousel. overflow: hidden memotong slide yang keluar dari
+  jendela, sehingga hanya slide yang sedang giliran yang terlihat.
+*/
 .slick-list {
   position: relative;
   overflow: hidden;
@@ -359,19 +662,34 @@ ul li {
   margin: 0;
   padding: 0;
 }
+/* Hilangkan garis luar (outline) saat jendela carousel difokuskan. */
 .slick-list:focus {
   outline: 0;
 }
+/*
+  Saat carousel sedang digeser dengan mouse (class dragging), kursor menjadi tangan
+  (pointer). Catatan: cursor: hand adalah versi lama untuk browser IE. Carousel.jsx hanya
+  memberi class "draggable" pada .slick-list, jadi class dragging tampaknya tidak dipakai.
+*/
 .slick-list.dragging {
   cursor: pointer;
   cursor: hand;
 }
+/*
+  transform: translate3d(0, 0, 0) = "geser sejauh nol", jadi tidak ada yang bergeser.
+  Gunanya trik umum: membuat browser menggambar elemen ini lewat GPU supaya animasi geser
+  terasa lebih mulus. Ditulis tiga kali (-webkit-, -ms-, standar).
+*/
 .slick-slider .slick-list,
 .slick-slider .slick-track {
   -webkit-transform: translate3d(0, 0, 0);
   -ms-transform: translate3d(0, 0, 0);
   transform: translate3d(0, 0, 0);
 }
+/*
+  .slick-track = "rel" yang membawa semua slide berjajar. margin-left/right: auto
+  meratakannya ke tengah. left: 0 dan top: 0 adalah posisi awalnya.
+*/
 .slick-track {
   position: relative;
   left: 0;
@@ -380,49 +698,108 @@ ul li {
   margin-left: auto;
   margin-right: auto;
 }
+/*
+  .slick-track:before dan :after = pseudo-element, yaitu elemen "bayangan" yang dibuat lewat
+  CSS di awal dan akhir track (tanpa ada di HTML). content: "" wajib ada supaya pseudo-element
+  dibuat. display: table membuatnya berperan sebagai pembungkus sehingga tinggi track
+  mengikuti tinggi slide.
+*/
 .slick-track:after,
 .slick-track:before {
   content: "";
   display: table;
 }
+/*
+  clear: both = tidak boleh ada elemen yang mengambang (float) di sebelahnya. Dipadukan
+  dengan float: left pada slide di bawah, ini disebut "clearfix": agar track tetap punya
+  tinggi walau isinya mengambang.
+*/
 .slick-track:after {
   clear: both;
 }
+/*
+  Saat carousel berstatus slick-loading (belum siap), track disembunyikan tetapi tetap
+  memakan tempat (visibility: hidden). Class ini tidak ditemukan dipakai di Carousel.jsx.
+*/
 .slick-loading .slick-track {
   visibility: hidden;
 }
+/*
+  .slick-slide = satu halaman/kartu di carousel. float: left = slide berjajar dari kiri
+  ke kanan. height: 100% dan min-height: 1px menjaga tinggi. display: none =
+  awalnya disembunyikan; baru ditampilkan oleh aturan .slick-initialized di bawah.
+*/
 .slick-slide {
   float: left;
   height: 100%;
   min-height: 1px;
   display: none;
 }
+/*
+  [dir="rtl"] = halaman dengan arah tulis kanan-ke-kiri (mis. bahasa Arab): slide berjajar
+  dari kanan (float: right).
+*/
 [dir="rtl"] .slick-slide {
   float: right;
 }
+/*
+  Gambar di dalam slide: display: block menghilangkan celah kecil di bawah gambar yang
+  biasanya muncul pada elemen inline.
+*/
 .slick-slide img {
   display: block;
 }
+/*
+  Gambar di slide yang berstatus slick-loading disembunyikan. Class ini tidak ditemukan
+  dipakai di Carousel.jsx.
+*/
 .slick-slide.slick-loading img {
   display: none;
 }
+/*
+  Saat slide sedang digeser (class dragging), gambar tidak menerima klik/seret bawaan
+  browser (pointer-events: none). Class ini tidak ditemukan dipakai di Carousel.jsx.
+*/
 .slick-slide.dragging img {
   pointer-events: none;
 }
+/*
+  Setelah carousel siap (Carousel.jsx menambah class slick-initialized pada pembungkus),
+  semua slide ditampilkan (display: block). Aturan ini mengalahkan display: none di atas
+  karena selector-nya lebih spesifik (lebih banyak class).
+*/
 .slick-initialized .slick-slide {
   display: block;
 }
+/* Slide disembunyikan selama status slick-loading (tidak ditemukan dipakai di Carousel.jsx). */
 .slick-loading .slick-slide {
   visibility: hidden;
 }
+/*
+  Carousel vertikal (slick-vertical): slide tampil sebagai blok dengan tinggi mengikuti
+  isi, plus border transparan 1px. Tidak ditemukan dipakai di Carousel.jsx.
+*/
 .slick-vertical .slick-slide {
   display: block;
   height: auto;
   border: 1px solid transparent;
 }
+/* Tombol panah bertanda slick-hidden disembunyikan. Tidak ditemukan dipakai di Carousel.jsx. */
 .slick-arrow.slick-hidden {
   display: none;
 }
+/*
+  ATURAN KHUSUS LAYAR PONSEL dan lainnya.
+  @media = media query, yaitu aturan bersyarat: isi di dalam kurung kurawal hanya berlaku
+  kalau kondisinya terpenuhi. (max-width: 479px) = lebar layar/jendela paling besar 479
+  piksel, kira-kira ponsel yang dipegang tegak. Di ekspor Webflow, 479px dipakai sebagai
+  batas "mobile".
+
+  .wf-design-mode = class yang dipasang Webflow ketika halaman dibuka di editor
+  desainnya. Class ini tidak ditemukan di kode React, jadi aturan ini tidak berpengaruh
+  di website ini. Isinya: foto retreat disusun sebagai kolom ke bawah (display: flex +
+  flex-direction: column) dengan jarak gap: 1rem.
+*/
 @media (max-width: 479px) {
   .wf-design-mode .retreat-page-intro__photos {
     display: -webkit-box;
@@ -435,32 +812,53 @@ ul li {
     gap: 1rem;
   }
 }
+/*
+  Item statistik (StatisticSection.jsx) di layar ponsel: :first-of-type = elemen pertama
+  dari jenisnya di antara saudara-saudaranya. Diberi garis kiri 1px (border-left: 1px solid)
+  berwarna putih transparan 10% (var(--white-10)).
+*/
 @media (max-width: 479px) {
   .statistic-item:first-of-type {
     border-left: 1px solid var(--white-10);
   }
 }
+/*
+  Item statistik terakhir (:last-of-type): border-right: none = tanpa garis kanan (di layar
+  besar).
+*/
 .statistic-item:last-of-type {
   border-right: none;
 }
+/* Di layar ponsel, item statistik terakhir justru diberi garis kanan. */
 @media (max-width: 479px) {
   .statistic-item:last-of-type {
     border-right: 1px solid var(--white-10);
   }
 }
+/*
+  min-width: 480px = kebalikannya: berlaku untuk layar selebar 480px atau lebih.
+  Kartu retreat (.featured-item, dipakai RetreatCard.jsx) dihilangkan garis tepinya.
+  !important = paksa aturan ini menang atas aturan lain yang bentrok, walau lebih spesifik.
+*/
 @media (min-width: 480px) {
   .featured-item {
     border: none !important;
   }
 }
+/* Langkah pertama di bagian "combine" (CombineSection.jsx): tanpa garis kiri. */
 .combine-step:first-of-type {
   border-left: none;
 }
+/* Di layar ponsel, langkah pertama diberi garis kiri 1px. */
 @media (max-width: 479px) {
   .combine-step:first-of-type {
     border-left: 1px solid var(--white-10);
   }
 }
+/*
+  Kartu praktisi (PractitionersSection.jsx) di layar ponsel: tanpa garis kiri, tetapi diberi
+  garis kanan dan garis bawah 1px.
+*/
 @media (max-width: 479px) {
   .practitioners-person {
     border-left: none;
@@ -468,56 +866,112 @@ ul li {
     border-bottom: 1px solid var(--white-10);
   }
 }
+/*
+  Foto praktisi diberi position: relative supaya jadi patokan bagi lapisan gradien di
+  bawah (::after yang position: absolute).
+*/
 .practitioners-person__visual {
   position: relative;
 }
+/*
+  .practitioners-person__visual::after = lapisan gelap di atas foto.
+  ::after = pseudo-element yang dibuat CSS di akhir isi elemen.
+  position: absolute + inset: 0 (singkatan top, right, bottom, left semuanya 0) = lapisan
+  menutupi seluruh foto.
+  background: linear-gradient(194.25deg, ...) = warna yang berubah bertahap. 194.25deg =
+  arah gradien (180deg = lurus ke bawah, 194deg = miring sedikit). Transparan sampai
+  sekitar 31%, lalu makin gelap sampai hitam transparansi 50% di sekitar 85%.
+  rgba(0, 0, 0, 0.5) = merah, hijau, biru, alpha (transparansi); 0.5 berarti separuh tembus.
+  Efeknya foto menggelap ke arah bawah, biasanya agar teks putih di atasnya mudah dibaca.
+  content: "" = wajib ada agar pseudo-element tampil.
+*/
 .practitioners-person__visual::after {
   position: absolute;
   inset: 0;
   background: linear-gradient(194.25deg, rgba(0, 0, 0, 0) 31.27%, rgba(0, 0, 0, 0.5) 84.84%);
   content: "";
 }
+/*
+  Teks di kartu praktisi diberi z-index: 2 (urutan tumpukan; angka lebih besar tampil di
+  atas) supaya berada di atas lapisan gradien.
+*/
 .practitioners-person__text {
   z-index: 2;
 }
+/*
+  FOTO PEMBUKA HALAMAN RETREAT (.retreat-page-intro__photos, dipakai di BaliPage.jsx dan
+  halaman retreat lainnya lewat MobileSlider).
+  display: grid = tata letak kisi (baris dan kolom). gap: 2rem = jarak antar sel.
+  grid-template-columns: 61fr 19.5fr 19.5fr = tiga kolom; fr = "bagian dari sisa lebar",
+  jadi lebar kolom berbanding 61 : 19,5 : 19,5.
+  grid-template-rows: 1fr 1fr = dua baris dengan tinggi sama.
+*/
 .retreat-page-intro__photos {
   display: grid;
   gap: 2rem;
   grid-template-columns: 61fr 19.5fr 19.5fr;
   grid-template-rows: 1fr 1fr;
 }
+/* Di layar ponsel, kisi dibatalkan: display: block = foto menumpuk ke bawah. */
 @media (max-width: 479px) {
   .retreat-page-intro__photos {
     display: block;
   }
 }
+/* Di layar ponsel, setiap foto tingginya 20rem. */
 @media (max-width: 479px) {
   .retreat-page-intro__photo {
     height: 20rem;
   }
 }
+/*
+  Foto ke-1 (:nth-child(1) = anak ke-1): grid-column: 1 = di kolom 1.
+  grid-row: 1/3 = membentang dari garis kisi ke-1 sampai ke-3, artinya menempati baris 1
+  dan 2 sekaligus (foto besar di kiri). height: 100% = setinggi selnya.
+*/
 .retreat-page-intro__photo:nth-child(1) {
   grid-column: 1;
   grid-row: 1/3;
   height: 100%;
 }
+/* Di layar ponsel, tinggi foto ke-1 mengikuti isinya (auto). */
 @media (max-width: 479px) {
   .retreat-page-intro__photo:nth-child(1) {
     height: auto;
   }
 }
+/*
+  Foto ke-2: grid-column: 2/4 = dari garis ke-2 sampai ke-4 (menempati kolom 2 dan 3),
+  di baris 1 (foto lebar di kanan atas).
+*/
 .retreat-page-intro__photo:nth-child(2) {
   grid-column: 2/4;
   grid-row: 1;
 }
+/* Foto ke-3: kolom 2, baris 2. */
 .retreat-page-intro__photo:nth-child(3) {
   grid-column: 2;
   grid-row: 2;
 }
+/* Foto ke-4: kolom 3, baris 2. */
 .retreat-page-intro__photo:nth-child(4) {
   grid-column: 3;
   grid-row: 2;
 }
+/*
+  BREADCRUMB (jejak halaman: Home > Retreat > ...). Setiap item KECUALI yang pertama
+  (:not(:first-of-type) = "bukan yang pertama") diberi hiasan di depannya lewat ::before
+  (pseudo-element di awal isi elemen). Hiasan ini jadi pemisah antar item.
+  position: absolute; top: 50%; left: -0.875rem = ditaruh di sebelah kiri item, di tengah
+  tinggi.
+  transform: translate(-50%, -50%) = geser setengah lebar/tinggi dirinya sendiri ke kiri
+  dan atas; trik umum agar titik pusat elemen tepat di posisi yang dituju.
+  width/height 0.25rem = ukuran kecil.
+  background: url(/icons/dec-star.svg) center center no-repeat = gambar bintang dari
+  folder public/icons, diletakkan di tengah, tidak diulang.
+  background-size: contain = gambar diperkecil sampai muat utuh di kotaknya.
+  content: "" = wajib ada agar pseudo-element tampil.
+*/
 .breadcrumbs__item:not(:first-of-type)::before {
   position: absolute;
   top: 50%;
@@ -531,9 +985,17 @@ ul li {
   background-size: contain;
   content: "";
 }
+/*
+  KOLOM "INCLUDED" DI HALAMAN RETREAT (daftar yang termasuk/tidak termasuk paket).
+  position: relative = patokan untuk garis pemisah di bawah.
+*/
 .retreat-page-content-item__included {
   position: relative;
 }
+/*
+  Garis pemisah vertikal tipis di tengah: left: 50%, lebar 1px, tinggi penuh (height: 100%),
+  berwarna putih transparan 10% (rgba(255, 255, 255, 0.1)).
+*/
 .retreat-page-content-item__included::after {
   position: absolute;
   top: 0;
@@ -544,22 +1006,36 @@ ul li {
   background: rgba(255, 255, 255, 0.1);
   content: "";
 }
+/* Di layar ponsel garis tengah tersebut disembunyikan (display: none). */
 @media (max-width: 479px) {
   .retreat-page-content-item__included::after {
     display: none;
   }
 }
+/*
+  Kolom ke-2 (:nth-of-type(2) = elemen ke-2 dari jenis tag yang sama) diberi padding-left:
+  2rem agar teks tidak menempel pada garis tengah.
+*/
 .retreat-page-content-item__included-column:nth-of-type(2) {
   padding-left: 2rem;
 }
+/* Di layar ponsel, padding kiri kolom ke-2 dihapus (0). */
 @media (max-width: 479px) {
   .retreat-page-content-item__included-column:nth-of-type(2) {
     padding-left: 0;
   }
 }
+/*
+  Kolom jam ("time-from") di jadwal retreat: position: relative sebagai patokan garis
+  pemisahnya.
+*/
 .retreat-page-content-item__time-from {
   position: relative;
 }
+/*
+  Garis pemisah tipis (1px, putih transparan 10%) di sisi kanan kolom jam. right: -1.5rem
+  dan translate(-50%, 0) menggesernya ke posisi yang pas; height: 100% = setinggi kolom.
+*/
 .retreat-page-content-item__time-from::after {
   position: absolute;
   top: 0;
@@ -573,6 +1049,11 @@ ul li {
   background: rgba(255, 255, 255, 0.1);
   content: "";
 }
+/*
+  Di layar ponsel, garis itu dipindah ke BAWAH kolom dan menjadi garis datar:
+  top: 100% (tepat di bawah), right: initial (batalkan nilai right sebelumnya),
+  left: 0, transform: none (batalkan geseran), width: 100%, height: 1px, jarak atas 0.5rem.
+*/
 @media (max-width: 479px) {
   .retreat-page-content-item__time-from::after {
     top: 100%;
@@ -586,9 +1067,15 @@ ul li {
     margin-top: 0.5rem;
   }
 }
+/* Blok "included" yang bertanda mobile-column-2 (dua kolom di ponsel): position: relative. */
 .retreat-page-content-item__included.mobile-column-2 {
   position: relative;
 }
+/*
+  Garis tengah untuk blok mobile-column-2, digambar lewat ::before di left: 50%. Aturan ini
+  tidak dibungkus media query, sedangkan garis ::after di atas disembunyikan pada layar
+  ponsel. Jadi di ponsel hanya blok mobile-column-2 yang masih punya garis tengah.
+*/
 .retreat-page-content-item__included.mobile-column-2::before {
   position: absolute;
   top: 0;
@@ -601,26 +1088,39 @@ ul li {
   background: rgba(255, 255, 255, 0.1);
   content: "";
 }
+/*
+  Di layar ponsel, pada blok mobile-column-2: kolom pertama diberi padding-right 2rem
+  (supaya tidak menempel ke garis tengah).
+*/
 @media (max-width: 479px) {
   .retreat-page-content-item__included.mobile-column-2
     .retreat-page-content-item__included-column:first-of-type {
     padding-right: 2rem;
   }
 }
+/* Di layar ponsel, pada blok mobile-column-2: kolom ke-2 diberi padding-left 2rem. */
 @media (max-width: 479px) {
   .retreat-page-content-item__included.mobile-column-2
     .retreat-page-content-item__included-column:nth-of-type(2) {
     padding-left: 2rem;
   }
 }
+/* Kolom pertama (:first-of-type) diberi padding-right: 2rem. */
 .retreat-page-content-item__included-column:first-of-type {
   padding-right: 2rem;
 }
+/* Di layar ponsel, padding kanan kolom pertama dihapus (0). */
 @media (max-width: 479px) {
   .retreat-page-content-item__included-column:first-of-type {
     padding-right: 0;
   }
 }
+/*
+  KALENDER di halaman retreat. Selector panjang berisi item ke-1, 4, 7, 10, 13, dan 16,
+  yaitu item pertama di tiap baris (kalender berbentuk kisi 3 kolom di desktop). Item
+  pertama di baris tidak perlu garis kiri dan jarak kiri: padding-left: 0 dan
+  border-left: none.
+*/
 .retreat-page-content-item-calendar__item:first-of-type,
 .retreat-page-content-item-calendar__item:nth-of-type(10),
 .retreat-page-content-item-calendar__item:nth-of-type(13),
@@ -630,26 +1130,58 @@ ul li {
   padding-left: 0;
   border-left: none;
 }
+/*
+  Link di daftar bagian halaman retreat (SectionNav.jsx): perubahan warna dianimasikan
+  halus (transition: color 0.3s ease = hanya properti warna, 0,3 detik, ease = mulai cepat
+  lalu melambat).
+*/
 .retreat-page-info__link a {
   -webkit-transition: color 0.3s ease;
   transition: color 0.3s ease;
 }
+/*
+  Link yang aktif (SectionNav.jsx memberi class is-active pada link bagian yang sedang
+  tampil) diberi color: var(--white).
+  PERHATIAN: variabel --white tidak ditemukan didefinisikan di folder src (yang ada
+  --white-100, --white-60, dan seterusnya), sehingga deklarasi warna ini tidak menghasilkan
+  warna putih yang dimaksud. Mungkin yang dimaksud --white-100.
+*/
 .retreat-page-info__link a.is-active {
   color: var(--white);
 }
+/*
+  KARTU PELATIH / COACH (.coaches-person, dipakai CoachCard.jsx di CoachesPage.jsx).
+  position: relative = patokan posisi untuk lapisan gradien di bawah.
+*/
 .coaches-person__visual {
   position: relative;
 }
+/*
+  Lapisan gradien gelap di atas foto pelatih, sama dengan yang dipakai di foto praktisi
+  di atas (::after, position: absolute, inset: 0, linear-gradient, content: ""; lihat
+  penjelasan di sana).
+*/
 .coaches-person__visual::after {
   position: absolute;
   inset: 0;
   background: linear-gradient(194.25deg, rgba(0, 0, 0, 0) 31.27%, rgba(0, 0, 0, 0.5) 84.84%);
   content: "";
 }
+/*
+  Saat kartu disorot (:hover), panel info (.coaches-person-info) dimunculkan.
+  opacity: 1 = terlihat penuh (aturan dasarnya di webflow-shared.css membuatnya transparan,
+  opacity: 0). pointer-events: all = elemen boleh menerima sorotan/klik (aturan dasarnya
+  none, artinya diabaikan). Animasi munculnya diatur oleh transition di aturan dasar.
+*/
 .coaches-person:hover .coaches-person-info {
   opacity: 1;
   pointer-events: all;
 }
+/*
+  Kartu pelatih ke-2, 5, 8, dan 11 (:nth-child(n) = anak ke-n) diberi garis kiri dan kanan
+  1px. Pola 2, 5, 8, 11 adalah kolom tengah pada kisi 3 kolom (.coaches punya
+  grid-template-columns: 1fr 1fr 1fr), jadi garis ini menjadi pemisah antar kolom.
+*/
 .coaches-person:nth-child(11),
 .coaches-person:nth-child(2),
 .coaches-person:nth-child(5),
@@ -657,6 +1189,7 @@ ul li {
   border-left: 1px solid var(--white-10);
   border-right: 1px solid var(--white-10);
 }
+/* Di layar ponsel (satu kolom), garis kiri dan kanan itu dihapus. */
 @media (max-width: 479px) {
   .coaches-person:nth-child(11),
   .coaches-person:nth-child(2),
@@ -666,35 +1199,71 @@ ul li {
     border-right: none;
   }
 }
+/* Di layar ponsel, kartu terakhir (:last-of-type) diberi garis bawah 1px. */
 @media (max-width: 479px) {
   .coaches-person:last-of-type {
     border-bottom: 1px solid var(--white-10);
   }
 }
+/*
+  FORMULIR KONTAK (ContactPanel.jsx).
+  .inp-group = satu pasang label + kolom isian. Class is-error ditambahkan oleh
+  ContactPanel.jsx pada kolom yang isiannya tidak valid.
+  Selector ".inp-group.is-error .inp-group__title" (tanpa spasi antara .inp-group dan
+  .is-error) = elemen yang punya DUA class sekaligus. Judul kolom yang error diberi warna
+  merah #fd4f4f (kode warna heksadesimal #RRGGBB: fd = merah, 4f = hijau, 4f = biru).
+*/
 .inp-group.is-error .inp-group__title {
   color: #fd4f4f;
 }
+/*
+  Teks isian dan garis tepi kolom yang error juga menjadi merah. rgba(253, 79, 79, 0.4) =
+  merah yang sama dengan transparansi 40% (angka terakhir = alpha), supaya garisnya
+  lebih lembut daripada teksnya.
+*/
 .inp-group.is-error .inp-group__input,
 .inp-group.is-error .inp-group__textarea {
   color: #fd4f4f;
   border-color: rgba(253, 79, 79, 0.4);
 }
+/*
+  Teks petunjuk (placeholder, mis. "Name" di dalam kolom yang masih kosong) pada kolom yang
+  error diwarnai merah transparan 40%. Ini bentuk dengan class .placeholder. Di
+  ContactPanel.jsx placeholder ditulis sebagai atribut HTML, bukan class, jadi bentuk ini
+  tampaknya tidak berefek.
+  Catatan: tiga bentuk selector placeholder (class, :-moz-placeholder, dan
+  ::-webkit-input-placeholder) sengaja ditulis TERPISAH. Dalam daftar selector bertanda
+  koma, kalau satu selector tidak dikenali browser, seluruh aturan dibuang. Dengan
+  dipisah, tiap browser tetap memakai bagian yang dikenalinya.
+*/
 .inp-group.is-error .inp-group__input.placeholder,
 .inp-group.is-error .inp-group__textarea.placeholder {
   color: rgba(253, 79, 79, 0.4);
 }
+/* Versi placeholder untuk Firefox lama (awalan -moz-). */
 .inp-group.is-error .inp-group__input:-moz-placeholder,
 .inp-group.is-error .inp-group__textarea:-moz-placeholder {
   color: rgba(253, 79, 79, 0.4);
 }
+/* Versi placeholder untuk Chrome/Safari (awalan -webkit-). */
 .inp-group.is-error .inp-group__input::-webkit-input-placeholder,
 .inp-group.is-error .inp-group__textarea::-webkit-input-placeholder {
   color: rgba(253, 79, 79, 0.4);
 }
+/* Teks yang diketik di kolom input dan textarea berwarna putih (#fff). */
 .inp-group__input,
 .inp-group__textarea {
   color: #fff;
 }
+/*
+  Kolom yang diisi otomatis oleh browser (autofill) biasanya diberi latar kuning/biru
+  oleh browser. Aturan ini menetralkannya:
+  -webkit-text-fill-color: #fff = warna teks tetap putih.
+  -webkit-box-shadow: 0 0 0 1000px transparent inset = bayangan dalam transparan yang
+  menutupi latar bawaan.
+  transition: background-color 5000s ease-in-out 0s = perubahan warna latar baru selesai
+  setelah 5000 detik (hampir 1,5 jam), jadi praktis tidak pernah terlihat. Ini trik lama.
+*/
 .inp-group__input:-webkit-autofill,
 .inp-group__input:-webkit-autofill:focus,
 .inp-group__input:-webkit-autofill:hover,
@@ -706,6 +1275,10 @@ ul li {
   -webkit-transition: background-color 5000s ease-in-out 0s;
   transition: background-color 5000s ease-in-out 0s;
 }
+/*
+  Saat kolom difokuskan atau disorot (:focus, :hover), garis bawahnya diberi warna
+  var(--white-10) (putih transparan 10%).
+*/
 .inp-group__input:focus,
 .inp-group__input:hover,
 .inp-group__input:hover:focus,
@@ -714,37 +1287,70 @@ ul li {
 .inp-group__textarea:hover:focus {
   border-bottom-color: var(--white-10);
 }
+/*
+  Teks placeholder: warna var(--white-40) (putih transparan 40%) dan letter-spacing: -1px
+  (jarak antar huruf dirapatkan 1 piksel). Bentuk dengan class .placeholder.
+*/
 .inp-group__input.placeholder,
 .inp-group__textarea.placeholder {
   color: var(--white-40);
   letter-spacing: -1px;
 }
+/* Teks placeholder yang sama untuk Firefox lama. */
 .inp-group__input:-moz-placeholder,
 .inp-group__textarea:-moz-placeholder {
   color: var(--white-40);
   letter-spacing: -1px;
 }
+/* Teks placeholder yang sama untuk Chrome/Safari. */
 .inp-group__input::-webkit-input-placeholder,
 .inp-group__textarea::-webkit-input-placeholder {
   color: var(--white-40);
   letter-spacing: -1px;
 }
+/*
+  Tinggi kolom pesan: 9.625rem. Selector textarea.w-input = textarea yang juga punya class
+  w-input. Catatan: textarea di ContactPanel.jsx hanya punya class inp-group__textarea
+  (tanpa w-input), jadi aturan ini tampaknya tidak mengenai kolom pesan di website ini.
+*/
 textarea.w-input {
   height: 9.625rem;
 }
+/*
+  Setelah formulir terkirim, ContactPanel.jsx menambah class is-sended pada pembungkus
+  .contact-us__content. Aturan ini lalu memunculkan panel ucapan terima kasih
+  (.contact-us-success): opacity: 1 dan pointer-events: all (aturan dasarnya di
+  webflow-shared.css transparan dan tidak menerima klik).
+*/
 .is-sended .contact-us-success {
   opacity: 1;
   pointer-events: all;
 }
+/*
+  Selector ".form__button + div" memakai "+" (adjacent sibling) = div yang LANGSUNG berada
+  setelah .form__button. Div itu disembunyikan (display: none). Di ContactPanel.jsx tidak ada
+  elemen setelah .form__button, jadi aturan ini tampaknya tidak berefek.
+*/
 .form__button + div {
   display: none;
 }
+/*
+  Di layar ponsel, tag br (pindah baris paksa) di dalam elemen bertanda .mobile-no-br
+  disembunyikan, supaya teks mengalir mengikuti lebar layar.
+*/
 @media (max-width: 479px) {
   .mobile-no-br br {
     display: none;
   }
 }
+/* TITIK PENUNJUK CAROUSEL (.slick-dots, Carousel.jsx) khusus layar ponsel. */
 @media (max-width: 479px) {
+  /*
+    Daftar titik: display: flex + justify-content: center = disusun sebaris dan diratakan ke
+    tengah (-webkit-box-pack dan -ms-flex-pack adalah penulisan versi lama). margin: 1.75rem 0 0 0
+    = jarak luar atas 1,75rem, sisi lain 0 (urutan: atas, kanan, bawah, kiri). font-size: 0
+    menghilangkan celah antar titik.
+  */
   .slick-dots {
     display: -webkit-box;
     display: -ms-flexbox;
@@ -755,10 +1361,20 @@ textarea.w-input {
     margin: 1.75rem 0 0 0;
     font-size: 0;
   }
+  /*
+    Titik yang aktif (li dengan class slick-active): gambar latarnya diganti menjadi
+    dot-active.svg dari folder public/icons (background: url(...) center center no-repeat =
+    gambar di tengah, tidak diulang) dengan ukuran 0.75rem.
+  */
   .slick-dots li.slick-active button {
     background: url(/icons/dot-active.svg) center center no-repeat;
     background-size: 0.75rem;
   }
+  /*
+    Tombol titik biasa: padding 0, font-size 0, dan text-indent: -99999px (teks digeser jauh ke
+    kiri sampai tidak terlihat, trik menyembunyikan tulisan di tombol). Ukuran 1.25rem persegi,
+    gambar latarnya dot-default.svg.
+  */
   .slick-dots li button {
     padding: 0;
     font-size: 0;
@@ -769,10 +1385,21 @@ textarea.w-input {
     background-size: 0.75rem;
   }
 }
+/*
+  DAFTAR LINK BAGIAN DI HALAMAN RETREAT (.retreat-page-info__nav, SectionNav.jsx).
+  Sembunyikan scrollbar: -ms-overflow-style: none (IE/Edge lama) dan scrollbar-width: none
+  (Firefox dan browser modern). Daftar tetap bisa digulir, hanya batang scroll-nya tidak
+  terlihat.
+*/
 .retreat-page-info__nav {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+/*
+  Di layar ponsel: position: sticky + top: 0 = daftar menempel di tepi atas layar ketika
+  halaman digulir melewatinya. z-index: 1001 = ditumpuk di atas elemen lain. padding-right:
+  2rem = jarak dalam di kanan.
+*/
 @media (max-width: 479px) {
   .retreat-page-info__nav {
     position: sticky;
@@ -781,13 +1408,23 @@ textarea.w-input {
     padding-right: 2rem;
   }
 }
+/* Sembunyikan scrollbar di Chrome/Safari (pseudo-element ::-webkit-scrollbar). */
 .retreat-page-info__nav::-webkit-scrollbar {
   display: none;
 }
 @media (max-width: 479px) {
+  /*
+    Di layar ponsel, blok deskripsi halaman retreat (.retreat-page-content__description)
+    diberi position: relative sebagai patokan garis di bawah...
+  */
   .retreat-page-content__description {
     position: relative;
   }
+  /*
+    ...lalu digambar garis tipis datar di bagian atasnya lewat ::after: absolute, top: 0,
+    right dan left 1.25rem (menyisakan jarak di kedua sisi), tinggi 1px, warna var(--white-10),
+    z-index: 1001.
+  */
   .retreat-page-content__description::after {
     position: absolute;
     top: 0;
@@ -799,9 +1436,19 @@ textarea.w-input {
     content: "";
   }
 }
+/*
+  .destination (DestinationSection.jsx): position: relative sebagai patokan bagi elemen
+  absolut di dalamnya.
+*/
 .destination {
   position: relative;
 }
+/*
+  .destination__dots = gambar SVG titik-titik hiasan (di DestinationSection.jsx).
+  position: absolute = ditaruh bebas di dalam .destination; left: 1% dan bottom: 24% =
+  posisi dari tepi kiri dan bawah; width: 90% dan height: auto = lebar 90% induk, tinggi
+  mengikuti proporsi gambar.
+*/
 .destination__dots {
   position: absolute;
   left: 1%;
@@ -810,11 +1457,21 @@ textarea.w-input {
   width: 90%;
   height: auto;
 }
+/*
+  DAFTAR POIN DI HALAMAN SYARAT & PRIVASI (.list__item, TermsPage.jsx dan PrivacyPage.jsx).
+  Teks tebal (b atau strong) di dalam butir diberi warna putih penuh dan font-weight: inherit
+  (ketebalan mengikuti teks sekitarnya, jadi tidak dibuat lebih tebal).
+*/
 .list__item b,
 .list__item strong {
   color: var(--white-100);
   font-weight: inherit;
 }
+/*
+  Titik bulat kecil di depan butir daftar, dibuat dengan ::before: absolute di kiri (left: 0)
+  dan sedikit di bawah atas butir (top: 0.375rem), ukuran 0.5rem persegi, gambarnya
+  dot-active.svg (background-size: contain = gambar muat utuh di kotaknya).
+*/
 .list__item::before {
   position: absolute;
   top: 0.375rem;
@@ -825,26 +1482,58 @@ textarea.w-input {
   background-size: contain;
   content: "";
 }
+/*
+  Di daftar praktisi (.practitioners__list), kartu .coaches-person tidak memakai garis tepi
+  sama sekali (border: none !important; !important = paksa menang atas aturan lain).
+*/
 .practitioners__list .coaches-person {
   border: none !important;
 }
+/*
+  Teks hak cipta di footer (.footer__copy .button-sm): line-height: 125% = tinggi baris
+  1,25 kali ukuran huruf. Aturan yang sama juga ditulis ulang di overrides.css.
+*/
 .footer__copy .button-sm {
   line-height: 125%;
 }
+/*
+  Di layar ponsel: line-height 125% untuk elemen .h4 di dalam .footer__copy .button-sm.
+  (@media screen = berlaku untuk layar; bukan untuk cetak.) Di Footer.jsx tidak ada
+  elemen .h4 di dalam .button-sm, jadi aturan ini tampaknya tidak berefek.
+*/
 @media screen and (max-width: 479px) {
   .footer__copy .button-sm .h4 {
     line-height: 125%;
   }
 }
+/* Tiga aturan sekaligus untuk layar ponsel. */
 @media (max-width: 479px) {
+  /*
+    Link menu di header yang sedang aktif (class w--current, ditambahkan AppLink.jsx untuk
+    link ke halaman yang sedang dibuka) diberi warna putih #fff. Selector ini memakai
+    empat class sekaligus tanpa spasi: elemennya harus punya semuanya.
+  */
   .button-sm.color-white.header-nav__link.w--current {
     color: #fff;
   }
+  /*
+    Garis hiasan nomor 5 di bagian praktisi (.practitioners__dec--5) disembunyikan di ponsel
+    (display: none !important).
+  */
   .practitioners__dec.practitioners__dec--5 {
     display: none !important;
   }
+  /*
+    Daftar praktisi desktop (.practitioners__list yang bertanda .mobile-hidden) disembunyikan
+    di ponsel (display: none !important).
+  */
   .practitioners__list.mobile-hidden {
     display: none !important;
   }
 }
+/*
+  Baris di bawah adalah penanda source map: petunjuk bagi alat developer browser tentang
+  file "app.css.map" yang menghubungkan CSS ini ke sumber aslinya. Berkas app.css.map tidak
+  ada di folder src/styles.
+*/
 /*# sourceMappingURL=app.css.map */

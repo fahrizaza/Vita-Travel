@@ -1,21 +1,71 @@
+// ====================================================================
+// FILE: TermsPage.jsx
+// UNTUK APA : Halaman "Terms and Conditions" (Syarat dan Ketentuan) di
+//             alamat /terms. Isinya teks hukum yang panjang, dibagi menjadi
+//             beberapa bagian, ditambah daftar isi di sisi kanan yang bisa
+//             diklik untuk melompat ke bagian tertentu.
+// DIPAKAI DI : router.jsx, rute path: "terms" (dimuat secara lazy, yaitu baru
+//             diunduh saat halaman ini dikunjungi). Tampil di dalam
+//             RootLayout, jadi Header dan Footer sudah ada. File saudaranya,
+//             PrivacyPage.jsx, punya kerangka yang hampir sama.
+// ALUR SINGKAT : 1) Konstanta LEGAL_SECTIONS menyimpan daftar bagian
+//                (id + label) untuk daftar isi.
+//             2) Komponen TermsPage mengembalikan JSX: bagian pembuka
+//                (judul, tanggal, kalimat pengantar), lalu isi hukum yang
+//                ditulis langsung sebagai teks, lalu sidebar daftar isi.
+//             3) Sidebar memakai komponen LegalNav (components/legal/
+//                LegalNav.jsx). LegalNav memakai LEGAL_SECTIONS untuk
+//                membuat tautan, menandai bagian yang sedang dibaca, dan
+//                menggulir halaman ke judul yang diklik. Agar cocok, setiap
+//                id di LEGAL_SECTIONS harus sama dengan atribut id pada
+//                judul di teks di bawah.
+//             4) Animasi: elemen ber-atribut data-anim="fade-up" muncul
+//                pelan-pelan saat masuk layar (animations/reveal.js), dan
+//                pinLegalNav (animations/sections/pages.js) menempelkan
+//                daftar isi di desktop supaya ikut terlihat saat teks
+//                panjang digulir.
+// CATATAN TEKS: beberapa kalimat di teks hukum ini menyebut "Privacy Policy"
+//             padahal ini halaman Terms. Itu isi teksnya, bukan kesalahan kode,
+//             dan dibiarkan apa adanya.
+// ====================================================================
 /**
  * Route: /terms
  */
 
+// import = mengambil sesuatu dari file lain supaya bisa dipakai di sini.
+// LegalNav adalah komponen daftar isi (components/legal/LegalNav.jsx).
+// Tanpa kurung kurawal karena itu "export default" dari file tersebut.
 import LegalNav from "../components/legal/LegalNav";
+// AppLink adalah komponen tautan ke halaman lain di dalam website ini
+// (components/ui/AppLink.jsx). Ia membungkus Link/NavLink dari react-router,
+// sehingga klik tautan berpindah halaman tanpa memuat ulang seluruh website.
 import AppLink from "../components/ui/AppLink";
 
+// const = membuat nama untuk sebuah nilai yang tidak akan diganti-ganti.
+// LEGAL_SECTIONS adalah array (daftar) berisi objek { id, label }:
+// - id: nama penanda yang harus sama dengan atribut id pada judul di
+//   teks halaman ini. Dipakai untuk tautan #id dan untuk mencari judulnya.
+// - label: tulisan yang tampil di daftar isi.
+// { id, label } di sini hanyalah cara menulis objek. Array ini diletakkan di
+// luar fungsi komponen supaya dibuat sekali saja, bukan dibuat ulang setiap
+// komponen digambar ulang. Hasilnya, LegalNav menerima array yang sama
+// terus (useEffect di LegalNav bergantung pada array ini).
 const LEGAL_SECTIONS = [
   { id: "interpretation", label: "Interpretation" },
   { id: "definitions", label: "Definitions" },
   { id: "acknowledgment", label: "Acknowledgment" },
   { id: "links-to-other-websites", label: "Links to Other Websites" },
+  // Objek yang panjang dipecah ke beberapa baris (dirapikan oleh Prettier,
+  // alat pemformat kode). Artinya sama saja dengan objek satu baris.
   {
     id: "links-from-a-third-party-social-media-service",
     label: "Links from a Third-Party Social Media Service",
   },
   { id: "termination", label: "Termination" },
   { id: "limitation-of-liability", label: "Limitation of Liability" },
+  // Teks (string) ini diapit tanda kutip tunggal (') supaya tanda kutip ganda (")
+  // di dalam teksnya, yaitu "AS IS" dan "AS AVAILABLE", tidak mengakhiri string
+  // terlalu dini.
   { id: "as-is-and-as-available-disclaimer", label: '"AS IS" and "AS AVAILABLE" Disclaimer' },
   { id: "governing-law", label: "Governing Law" },
   { id: "disputes-resolution", label: "Disputes Resolution" },
@@ -24,25 +74,74 @@ const LEGAL_SECTIONS = [
   { id: "severability-and-waiver", label: "Severability and Waiver" },
 ];
 
+// export default = "bagikan fungsi ini ke file lain sebagai isi utama file".
+// function TermsPage() = komponen React. Komponen itu seperti cetakan kue:
+// dibuat sekali, lalu bisa dipakai berkali-kali. Aturannya: fungsi, namanya
+// berawalan huruf besar, dan mengembalikan JSX (kode mirip HTML). Kurung ()
+// kosong berarti tidak ada props (data titipan) yang diterima.
 export default function TermsPage() {
+  // return = hasil yang digambar ke layar. Tanda kurung ( ) hanya supaya JSX
+  // boleh ditulis beberapa baris. Tag <> ... </> adalah Fragment, pembungkus
+  // tak terlihat yang tidak menjadi elemen HTML. Dibutuhkan karena JSX hanya
+  // boleh punya satu elemen paling luar, sedangkan di sini ada dua saudara:
+  // <title> dan <div>.
   return (
     <>
+      {/*
+        <title> di dalam komponen: React 19 memindahkannya ke <head> halaman, jadi
+        tulisan "Terms and Conditions" menjadi judul tab browser.
+      */}
       <title>Terms and Conditions</title>
+      {/*
+        Pembungkus seluruh halaman. className adalah versi JSX dari atribut HTML
+        class (kata "class" sudah dipakai JavaScript untuk hal lain). Nilainya
+        nama kelas CSS yang gayanya ada di styles/webflow-shared.css.
+        page-padding memberi jarak di atas (4.5rem) supaya isi tidak tertutup
+        Header yang menempel di atas layar.
+      */}
       <div className="page-padding">
+        {/*
+          BAGIAN PEMBUKA (legal-intro): judul, tanggal pembaruan, dan kalimat
+          pengantar. padding-global memberi jarak atas dan bawah (5rem).
+        */}
         <div className="legal-intro padding-global">
+          {/*
+            "container" memberi jarak kiri dan kanan (2.5rem) supaya isi tidak
+            menempel ke tepi layar.
+          */}
           <div className="container">
             <div className="legal-intro__in">
+              {/* Pembungkus judul. Kelas margin-bottom-16 memberi jarak bawah 1rem (16px). */}
               <div className="margin-bottom-16">
+                {/*
+                  Judul halaman. Atribut data-anim="fade-up" bukan untuk CSS, melainkan
+                  penanda: animations/reveal.js mencari semua elemen ber-data-anim, lalu
+                  membuatnya muncul sambil naik pelan-pelan ketika terlihat di layar.
+                  Kelas h2 = ukuran judul besar; line-height-100 = tinggi baris 100% (rapat).
+                */}
                 <div data-anim="fade-up" className="h2 line-height-100">
                   Terms and Conditions
                 </div>
               </div>
+              {/* Pembungkus tanggal pembaruan. Margin bawah 1.5rem (24px). */}
               <div className="margin-bottom-24">
+                {/*
+                  Tanggal pembaruan. data-anim-delay="0.1" menunda animasinya 0,1 detik
+                  supaya muncul berurutan setelah judul. color-white-60 = teks putih agak redup.
+                */}
                 <div data-anim-delay="0.1" data-anim="fade-up" className="body-xl color-white-60">
                   Last updated: February 10, 2026
                 </div>
               </div>
+              {/*
+                Pembungkus kalimat pengantar. width-785 membatasi lebarnya (sekitar 785px)
+                supaya baris teks tidak terlalu panjang.
+              */}
               <div className="width-785">
+                {/*
+                  Kalimat pengantar, ditunda 0,2 detik (data-anim-delay="0.2"), jadi
+                  urutannya: judul, tanggal, lalu kalimat pengantar.
+                */}
                 <div
                   data-anim-delay="0.2"
                   data-anim="fade-up"
@@ -54,12 +153,42 @@ export default function TermsPage() {
             </div>
           </div>
         </div>
+        {/*
+          BAGIAN ISI (legal-content). Seluruh blok ini muncul sebagai satu elemen
+          (data-anim="fade-up", ditunda 0,3 detik). Di dalamnya ada dua kolom:
+          teks hukum di kiri (legal-content__text) dan daftar isi di kanan
+          (legal-content__sidebar).
+        */}
         <div data-anim-delay="0.3" data-anim="fade-up" className="legal-content">
           <div className="container">
+            {/* Baris dua kolom (CSS-nya display: flex dengan arah baris). */}
             <div className="legal-content__in">
+              {/*
+                KOLOM KIRI: seluruh teks hukum. Teksnya dibagi menjadi beberapa
+                "section" (legal-content__section). Tiap section berisi beberapa "item"
+                (legal-content__item): satu judul kecil + paragraf atau daftar.
+                Semua teks di bawah ini statis (tidak ada logika JavaScript), jadi
+                penjelasan diberikan per blok, bukan per kalimat. Pola yang berulang:
+                - <div className="body-xl" id="...">: judul anak bagian. Atribut id
+                  adalah "alamat" judul itu di halaman; daftar isi memakainya untuk
+                  menemukan dan menggulir ke sini.
+                - <div className="body-md-regular color-white-60">: paragraf isi (putih redup).
+                - <br />: pemutus baris (seperti menekan Enter), ditutup sendiri dengan
+                  /> karena tidak punya isi. Posisi <br /> di teks ini sudah ada sejak
+                  ekspor dari Webflow.
+              */}
               <div className="legal-content__text">
+                {/*
+                  SECTION 1: "Interpretation and Definitions" (Interpretasi dan Definisi).
+                  Judulnya memakai kelas h4 (lebih besar dari body-xl). Berisi dua item:
+                  Interpretation (penjelasan arti kata) dan Definitions (daftar istilah).
+                */}
                 <div className="legal-content__section">
                   <div className="h4 line-height-100">Interpretation and Definitions</div>
+                  {/*
+                    Item "Interpretation". id="interpretation" harus sama dengan id pada
+                    LEGAL_SECTIONS di atas, supaya daftar isi bisa menemukan judul ini.
+                  */}
                   <div className="legal-content__item">
                     <div className="body-xl" id="interpretation">
                       Interpretation
@@ -72,6 +201,10 @@ export default function TermsPage() {
                       of whether they appear in singular or in plural.
                     </div>
                   </div>
+                  {/*
+                    Item "Definitions". Judul ber-id "definitions", satu paragraf pengantar,
+                    lalu daftar istilah di bawahnya.
+                  */}
                   <div className="legal-content__item">
                     <div className="body-xl" id="definitions">
                       Definitions
@@ -79,6 +212,25 @@ export default function TermsPage() {
                     <div className="body-md-regular color-white-60">
                       For the purposes of this Privacy Policy:
                     </div>
+                    {/*
+                      Daftar istilah. <ul> = daftar tanpa urutan (unordered list); setiap
+                      <li> = satu butir daftar. role="list" dipertahankan karena CSS
+                      (.list) menghilangkan titik-titik daftar (list-style-type: none) dan
+                      sebagian pembaca layar lalu tidak menganggapnya sebagai daftar.
+                      Di dalam tiap butir:
+                      - <strong> membuat tulisan tebal (nama istilahnya).
+                      - {" "} menyisipkan satu spasi secara eksplisit. JSX membuang spasi di
+                        ujung baris, jadi spasi sebelum <br /> atau sebelum tag berikutnya
+                        harus ditulis begini.
+                      - <AppLink to="/" className="link"> membuat tautan internal. Prop "to"
+                        adalah tujuan (di sini "/" = beranda), dan className="link" memberi
+                        gaya tautan (garis bawah putih). Tulisan yang tampil berupa alamat
+                        lengkap, tetapi yang dibuka saat diklik adalah rute "/" di website ini.
+                        (Bila tujuannya sama dengan halaman yang sedang dibuka, AppLink
+                        menambahkan kelas w--current.)
+                      Butir yang ditulis dengan <br /> di tengah kalimat hanyalah pemutus baris
+                      bawaan ekspor Webflow.
+                    */}
                     <ul role="list" className="list">
                       <li className="list__item">
                         <strong>Affiliate means</strong> an entity that controls, is controlled by,
@@ -140,10 +292,21 @@ export default function TermsPage() {
                     </ul>
                   </div>
                 </div>
+                {/*
+                  SECTION 2: dari "Acknowledgment" sampai "United States Legal Compliance".
+                  Berbeda dengan section 1, judul pertama (Acknowledgment, ber-id) menempel
+                  langsung di section, lalu diikuti banyak item yang masing-masing punya
+                  judul kecil sendiri. Tanda {" "} dan <br /> di sini sama seperti penjelasan
+                  di atas.
+                */}
                 <div className="legal-content__section">
                   <div className="body-xl" id="acknowledgment">
                     Acknowledgment
                   </div>
+                  {/*
+                    Item isi "Acknowledgment": persetujuan pengguna terhadap syarat ini
+                    (paragraf-paragraf yang dipisah <br /> dua kali).
+                  */}
                   <div className="legal-content__item">
                     <div className="body-md-regular color-white-60">
                       These are the Terms and Conditions governing the use of this Service and the{" "}
@@ -177,6 +340,10 @@ export default function TermsPage() {
                       Privacy Policy carefully before using Our Service.
                     </div>
                   </div>
+                  {/*
+                    Item "Links to Other Websites". Judul ber-id "links-to-other-websites",
+                    lalu paragraf ketentuannya.
+                  */}
                   <div className="legal-content__item">
                     <div className="body-xl" id="links-to-other-websites">
                       Links to Other Websites
@@ -205,6 +372,10 @@ export default function TermsPage() {
                       third-party websites or services that You visit.
                     </div>
                   </div>
+                  {/*
+                    Item "Links from a Third-Party Social Media Service" (id
+                    "links-from-a-third-party-social-media-service").
+                  */}
                   <div className="legal-content__item">
                     <div className="body-xl" id="links-from-a-third-party-social-media-service">
                       Links from a Third-Party Social Media Service
@@ -231,6 +402,7 @@ export default function TermsPage() {
                       privacy policies.
                     </div>
                   </div>
+                  {/* Item "Termination" (id "termination"). */}
                   <div className="legal-content__item">
                     <div className="body-xl" id="termination">
                       Termination
@@ -244,6 +416,7 @@ export default function TermsPage() {
                       Upon termination, Your right to use the Service will cease immediately.
                     </div>
                   </div>
+                  {/* Item "Limitation of Liability" (id "limitation-of-liability"). */}
                   <div className="legal-content__item">
                     <div className="body-xl" id="limitation-of-liability">
                       Limitation of Liability
@@ -284,6 +457,10 @@ export default function TermsPage() {
                       permitted by law.
                     </div>
                   </div>
+                  {/*
+                    Item '"AS IS" and "AS AVAILABLE" Disclaimer' (id
+                    "as-is-and-as-available-disclaimer"). Ini item terpanjang.
+                  */}
                   <div className="legal-content__item">
                     <div className="body-xl" id="as-is-and-as-available-disclaimer">
                       "AS IS" and "AS AVAILABLE" Disclaimer
@@ -348,6 +525,7 @@ export default function TermsPage() {
                       law.
                     </div>
                   </div>
+                  {/* Item "Governing Law" (id "governing-law"). */}
                   <div className="legal-content__item">
                     <div className="body-xl" id="governing-law">
                       Governing Law
@@ -360,6 +538,7 @@ export default function TermsPage() {
                       local, state, national, or international laws.
                     </div>
                   </div>
+                  {/* Item "Disputes Resolution" (id "disputes-resolution"). */}
                   <div className="legal-content__item">
                     <div className="body-xl" id="disputes-resolution">
                       Disputes Resolution
@@ -370,6 +549,7 @@ export default function TermsPage() {
                       the dispute informally by contacting the Company.
                     </div>
                   </div>
+                  {/* Item "For European Union (EU) Users" (id "for-european-union-eu-users"). */}
                   <div className="legal-content__item">
                     <div className="body-xl" id="for-european-union-eu-users">
                       For European Union (EU) Users
@@ -380,6 +560,7 @@ export default function TermsPage() {
                       of the law of the country in which You are resident.
                     </div>
                   </div>
+                  {/* Item "United States Legal Compliance" (id "united-states-legal-compliance"). */}
                   <div className="legal-content__item">
                     <div className="body-xl" id="united-states-legal-compliance">
                       United States Legal Compliance
@@ -395,10 +576,18 @@ export default function TermsPage() {
                     </div>
                   </div>
                 </div>
+                {/*
+                  SECTION 3: "Severability and Waiver". Judul section ini (h4) yang
+                  memegang id "severability-and-waiver", lalu lima item berjudul kecil
+                  (kelas body-lg, tanpa id karena tidak ada di daftar isi): Severability,
+                  Waiver, Translation Interpretation, Changes to These Terms and
+                  Conditions, dan Contact Us.
+                */}
                 <div className="legal-content__section">
                   <div className="h4 line-height-100" id="severability-and-waiver">
                     Severability and Waiver
                   </div>
+                  {/* Item "Severability". */}
                   <div className="legal-content__item">
                     <div className="body-lg">Severability</div>
                     <div className="body-md-regular color-white-60">
@@ -411,6 +600,7 @@ export default function TermsPage() {
                       in full force and effect.
                     </div>
                   </div>
+                  {/* Item "Waiver". */}
                   <div className="legal-content__item">
                     <div className="body-lg">Waiver</div>
                     <div className="body-md-regular color-white-60">
@@ -423,6 +613,7 @@ export default function TermsPage() {
                       constitute a waiver of any subsequent breach.
                     </div>
                   </div>
+                  {/* Item "Translation Interpretation". */}
                   <div className="legal-content__item">
                     <div className="body-lg">Translation Interpretation</div>
                     <div className="body-md-regular color-white-60">
@@ -432,6 +623,7 @@ export default function TermsPage() {
                       in the case of <br />a dispute.
                     </div>
                   </div>
+                  {/* Item "Changes to These Terms and Conditions". */}
                   <div className="legal-content__item">
                     <div className="body-lg">Changes to These Terms and Conditions</div>
                     <div className="body-md-regular color-white-60">
@@ -451,6 +643,11 @@ export default function TermsPage() {
                       or in part, please stop using the Service.
                     </div>
                   </div>
+                  {/*
+                    Item "Contact Us". Berisi tautan ke halaman kontak: AppLink dengan
+                    to="/contacts" membuka rute /contacts (halaman ContactsPage) tanpa
+                    memuat ulang website.
+                  */}
                   <div className="legal-content__item">
                     <div className="body-lg">Contact Us</div>
                     <div className="body-md-regular color-white-60">
@@ -464,9 +661,26 @@ export default function TermsPage() {
                   </div>
                 </div>
               </div>
+              {/* KOLOM KANAN: sidebar daftar isi. CSS-nya memberi garis di sisi kiri. */}
               <div className="legal-content__sidebar">
+                {/*
+                  Kotak daftar isi (legal-nav). Di desktop, fungsi pinLegalNav
+                  (animations/sections/pages.js) menempelkannya ("pin" lewat ScrollTrigger)
+                  di tempat selama teks di kiri digulir, jadi daftar isi tetap terlihat.
+                  Di HP penempelan ini tidak dijalankan.
+                */}
                 <div className="legal-nav">
+                  {/* Tulisan kecil "Table of contents" (putih lebih redup, color-white-40). */}
                   <div className="body-md color-white-40">Table of contents</div>
+                  {/*
+                    Komponen LegalNav. Props yang dikirim:
+                    - className="legal-nav__items": kelas CSS untuk pembungkus daftar tautan.
+                    - sections={LEGAL_SECTIONS}: array daftar bagian dari atas file. Kurung
+                      kurawal dipakai karena nilainya adalah ekspresi JavaScript (bukan teks).
+                    LegalNav membuat satu tautan per bagian (memakai map), menandai tautan
+                    bagian yang sedang dibaca (kelas is-active), dan saat tautan diklik ia
+                    menggulir halaman ke judul ber-id yang sesuai.
+                  */}
                   <LegalNav className="legal-nav__items" sections={LEGAL_SECTIONS} />
                 </div>
               </div>

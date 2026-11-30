@@ -108,6 +108,19 @@ cd mobile && flutter test   # validator, format, pengalihan role, form login, di
 cd web && npm run lint      # oxlint pada kode website
 ```
 
+### 5. Yang sudah disebarkan (daring)
+
+| Bagian | Alamat | Keterangan |
+| --- | --- | --- |
+| Website company profile | **https://vita-travel.netlify.app** | Netlify, hasil build `web/dist` |
+| REST API | **https://vita-travel-api.vercel.app/api** | Vercel, satu project dengan aplikasi Flutter web |
+| Aplikasi Flutter (web) | **https://vita-travel-api.vercel.app** | Vercel, dibuka lewat `/index.html` |
+| Basis data | Aiven PostgreSQL | Rincian sambungan ada di [`docs/DEPLOY_VERCEL.md`](docs/DEPLOY_VERCEL.md) |
+| Gambar (unggahan) | Cloudinary | Vercel tidak punya disk tetap, jadi gambar disimpan di Cloudinary |
+
+Cara menyiapkan API di Vercel dijelaskan di [`docs/DEPLOY_VERCEL.md`](docs/DEPLOY_VERCEL.md),
+termasuk mengirim variabel lingkungan tanpa menampilkan nilainya di layar.
+
 ## Pemenuhan soal
 
 | Syarat soal                                                                                                                                                  | Di mana                                                                                                   |
