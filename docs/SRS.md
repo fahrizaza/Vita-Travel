@@ -1248,7 +1248,7 @@ PRELOVE/
 │   ├── ERD.md                   Penjelasan basis data
 │   ├── ALUR.md                  Alur kerja dan struktur kode
 │   ├── erd.svg, erd.png         Gambar ERD
-│   ├── diagrams/                Sumber Mermaid (.mmd) dan gambar (.png) semua diagram
+│   ├── diagrams/                Gambar (.png) semua diagram dan sumber draw.io-nya
 │   ├── screenshots/             Tangkapan layar aplikasi dan website untuk lampiran
 │   ├── tools/md_to_docx.py      Membangkitkan DOCX dari SRS.md
 │   └── vita-travel.postman_collection.json
@@ -1887,8 +1887,9 @@ cd mobile && flutter test     # 10 kasus uji mobile
 | 5.5 | Tangkapan layar halaman utama website | `screenshots/04-web-beranda.png` |
 | 5.6 | Tangkapan layar halaman paket retreat website | `screenshots/05-web-retreat.png` |
 
-Sumber seluruh diagram tersedia dalam format teks Mermaid pada folder `docs/diagrams/`, sehingga dapat
-diperbarui dan dibangkitkan ulang bila rancangan berubah.
+Sumber seluruh diagram tersedia dalam berkas draw.io `SRS-Vita-Travel-semua-diagram.drawio` pada akar
+proyek, berisi kedelapan halaman diagram. Gambar pada folder `docs/diagrams/` adalah hasil ekspor dari
+berkas itu, sehingga diagram dapat diperbarui bila rancangan berubah.
 
 ### 5.2.4 Daftar Tabel
 
