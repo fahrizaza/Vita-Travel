@@ -17,7 +17,7 @@
 | Penyusun | Fahri |
 | Tanggal Penyusunan | 15 November 2026 |
 | Tanggal Revisi | 30 November 2026 |
-| Versi Dokumen | 1.5.1 |
+| Versi Dokumen | 1.5.2 |
 | Repositori | `https://github.com/fahrizaza/Vita-Travel` |
 | Website Daring | `https://vita-travel.netlify.app` (rincian pada Bab IV.5.5) |
 | Basis Data Daring | Aiven for PostgreSQL (rincian pada Bab IV.5.3) |
@@ -1676,7 +1676,7 @@ proyek: **`https://github.com/fahrizaza/Vita-Travel`** (publik).
 
 | Cabang | Fungsi | Isi |
 | --- | --- | --- |
-| `main` | Versi stabil dan siap diserahkan | Seluruh sistem, diberi penanda versi rilis; terakhir `v1.5.1` |
+| `main` | Versi stabil dan siap diserahkan | Seluruh sistem, diberi penanda versi rilis; terakhir `v1.5.2` |
 | `develop` | Penggabungan seluruh fitur sebelum masuk `main` | Seluruh sistem, titik lanjut pengerjaan berikutnya |
 | `feature/website-profil` | Pengerjaan website company profile | `web/`, `legacy/` |
 | `feature/backend-api` | Pengerjaan REST API dan basis data | `backend/` |
@@ -1709,6 +1709,7 @@ Penanda versi yang sudah dibuat:
 | `v1.4.1` | Penyelarasan daftar penanda versi dan urutan daftar tabel pada dokumen |
 | `v1.5.0` | Penyebaran REST API dan aplikasi Flutter web ke Vercel dalam satu project |
 | `v1.5.1` | Diagram diganti hasil ekspor draw.io dan panduan presentasi ditambahkan |
+| `v1.5.2` | Lima tangkapan layar alur transaksi dilengkapi pada Bab V.5.2.6 |
 
 Perintah yang dipakai:
 
@@ -1935,7 +1936,7 @@ berkas itu, sehingga diagram dapat diperbarui bila rancangan berubah.
 | Item | Keterangan |
 | --- | --- |
 | Repositori GitHub | `https://github.com/fahrizaza/Vita-Travel` (publik) |
-| Versi terilis | `v1.0.0` sistem, `v1.1.0` dokumen, `v1.2.0` basis data Aiven, `v1.3.0` penyebaran website, `v1.4.0` penataan struktur, `v1.4.1` penyelarasan dokumen, `v1.5.0` penyebaran API dan Flutter web, `v1.5.1` diagram draw.io dan panduan presentasi |
+| Versi terilis | `v1.0.0` sistem, `v1.1.0` dokumen, `v1.2.0` basis data Aiven, `v1.3.0` penyebaran website, `v1.4.0` penataan struktur, `v1.4.1` penyelarasan dokumen, `v1.5.0` penyebaran API dan Flutter web, `v1.5.1` diagram draw.io dan panduan presentasi, `v1.5.2` tangkapan layar alur transaksi |
 | Cabang | `main`, `develop`, `feature/website-profil`, `feature/backend-api`, `feature/mobile-app`, `feature/dokumentasi`, `feature/database-aiven`, `feature/deploy-website`, `refactor/pisahkan-web`, serta cabang `fix/*` untuk perbaikan |
 | **Alamat website (daring)** | **`https://vita-travel.netlify.app`** — sudah berjalan, seluruh halaman diuji |
 | Alamat API hasil deploy | **`https://vita-travel-api.vercel.app/api`** — sudah berjalan, satu project dengan aplikasi Flutter web |
@@ -1985,10 +1986,32 @@ terlihat pada gambar benar-benar halaman yang dapat dibuka penguji.
 
 ![Gambar 5.6 Halaman paket retreat](screenshots/05-web-retreat.png)
 
-Catatan: tangkapan layar halaman yang memerlukan proses tertentu — form pemesanan, halaman unggah
-bukti transfer, form tambah listing, serta halaman verifikasi seller dan moderasi listing pada sisi
-admin — akan dilengkapi menyusul bersama dokumentasi penyebaran, karena alur tersebut paling jelas
-diperlihatkan melalui percobaan langsung oleh penguji.
+**C. Alur Transaksi di Aplikasi Mobile**
+
+Tangkapan layar berikut menampilkan halaman yang hanya terbuka setelah pengguna melalui
+suatu proses, yaitu memesan paket, membayar, menambah listing, serta memverifikasi dan
+memoderasi isi. Semuanya diambil dari aplikasi yang berjalan dengan akun uji pada Bab I.
+
+| Gambar | Keterangan |
+| --- | --- |
+| Gambar 5.7 | Form pemesanan paket trip — jumlah peserta, catatan, dan total harga yang dihitung otomatis (Rp 24.000.000 × 1 orang) |
+| Gambar 5.8 | Halaman unggah bukti transfer — rekening tujuan milik seller, total yang harus dibayar, dan kolom foto bukti |
+| Gambar 5.9 | Form tambah listing pada sisi seller — pemilih jenis (Paket Trip atau Pemandu), foto utama, judul, deskripsi, kategori, dan destinasi |
+| Gambar 5.10 | Halaman verifikasi seller pada sisi admin — daftar seller berstatus menunggu, pada contoh ini Lombok Trip Sejahtera |
+| Gambar 5.11 | Halaman moderasi listing pada sisi admin — penyaring status (Semua, Aktif, Nonaktif, Ditangguhkan) beserta daftar listing dan statusnya |
+
+![Gambar 5.7 Form pemesanan paket trip](screenshots/06-buyer-form-pemesanan.png)
+
+![Gambar 5.8 Halaman unggah bukti transfer](screenshots/07-buyer-upload-bukti.png)
+
+![Gambar 5.9 Form tambah listing](screenshots/08-seller-form-listing.png)
+
+![Gambar 5.10 Verifikasi seller](screenshots/09-admin-verifikasi-seller.png)
+
+![Gambar 5.11 Moderasi listing](screenshots/10-admin-moderasi-listing.png)
+
+Kelima gambar pada bagian C diambil pada ukuran layar yang sama dengan bagian A, yaitu
+390 × 844 piksel, dari aplikasi yang dijalankan di peramban dengan lebar tayangan telefon.
 
 ---
 
