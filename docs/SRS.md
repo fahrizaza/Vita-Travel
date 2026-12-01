@@ -877,7 +877,7 @@ Balasan gagal disertai rincian per field:
 | 2 | Aplikasi web diuji pada peramban berbasis Chromium. | Peramban lain belum diuji secara menyeluruh. |
 | 3 | API berjalan pada satu proses tunggal, belum menggunakan penyeimbang beban. | Skala pengguna saat ini belum menuntut pemisahan proses. |
 | 4 | Berkas gambar disimpan pada sistem berkas server, bukan pada layanan penyimpanan objek. | Pilihan ini cukup untuk tahap pengembangan; penyimpanan objek diperlukan bila sistem berjalan pada banyak server. |
-| 5 | Alamat API pada perangkat Android emulator menggunakan `10.0.2.2`, dan pada perangkat fisik memakai alamat IP komputer. | Alamat `localhost` pada emulator menunjuk ke perangkat itu sendiri, bukan ke komputer pengembang. |
+| 5 | Alamat API sudah menjadi nilai bawaan di `mobile/lib/config.dart` (`https://vita-travel-api.vercel.app/api`), sehingga aplikasi di perangkat langsung tersambung. Pengujian ke backend lokal diarahkan lewat `--dart-define=API_URL=...`. | Alamat `localhost` tidak berlaku di emulator maupun HP; alamat tetap membuat aplikasi tidak perlu diatur ulang di tiap perangkat. |n ke komputer pengembang. |
 
 ### 3.5.3 Batasan Regulasi
 

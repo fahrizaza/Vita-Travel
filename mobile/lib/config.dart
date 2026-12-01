@@ -15,9 +15,6 @@
 // 1. Cek apakah ada alamat yang dikirim lewat --dart-define (untuk pengujian lokal).
 // 2. Kalau tidak ada, pakai alamat API Vercel.
 // ============================================================================
-// "import" = meminjam kode dari paket lain. Paket "foundation" berisi alat dasar
-// Flutter; di sini kita butuh `kIsWeb` (aplikasi jalan di browser?).
-import 'package:flutter/foundation.dart';
 
 /// Alamat REST API.
 ///
@@ -41,15 +38,8 @@ String get apiUrl {
 
   // Alamat bawaan: API yang sudah disebarkan. Dipakai aplikasi di perangkat ini
   // maupun di browser saat tidak ada --dart-define.
-  const bawaan = 'https://vita-travel-api.vercel.app/api';
-
-  // Catatan: emulator Android memakai 10.0.2.2 untuk menghubungi laptop. Alamat
-  // itu hanya berlaku untuk backend LOKAL, jadi tidak dipakai sebagai bawaan —
-  // bawaan selalu API Vercel. Kalau ingin diarahkan ke backend lokal, kirim
-  // lewat --dart-define seperti contoh di atas.
   //
-  // `kIsWeb` tetap dibaca supaya pesan galat di api_service bisa membedakan
-  // aplikasi yang berjalan di browser. Untuk saat ini alamatnya sama.
-  assert(kIsWeb || true);
-  return bawaan;
+  // Emulator Android memakai 10.0.2.2 untuk menghubungi laptop, tetapi alamat itu
+  // hanya berlaku untuk backend LOKAL, jadi tidak dipakai sebagai bawaan.
+  return 'https://vita-travel-api.vercel.app/api';
 }
