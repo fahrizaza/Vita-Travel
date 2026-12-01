@@ -11,6 +11,11 @@
 //   - src/server.js : mengambil "app" dari sini lalu menyalakannya di sebuah PORT.
 //   - tests/api.test.js : memakai "app" ini untuk menguji API tanpa menyalakan server.
 //
+// YANG TIDAK ADA DI SINI (dan memang sengaja):
+//   File ini hanya melayani REST API. Aplikasi Flutter TIDAK disajikan dari sini
+//   dan TIDAK ikut ke Vercel — aplikasi Flutter berjalan di perangkat pengguna
+//   (browser, emulator, atau HP) lalu memanggil API ini lewat internet.
+//
 // ALURNYA GARIS BESAR (urutan penulisan = urutan pemeriksaan request)
 //   1. Request masuk dari aplikasi Flutter.
 //   2. Lewat "middleware" global: cors (izin akses) dan express.json (baca isi JSON).
@@ -28,12 +33,9 @@
 //
 // Baris-baris import di bawah meminjam kode dari paket dan file lain.
 // "import X from ..." mengambil isi utama (default export) dari sebuah paket/file.
-// fs = modul bawaan Node.js untuk memeriksa keberadaan berkas (dipakai di bawah).
-import fs from "node:fs";
-// path = modul bawaan Node.js untuk menyusun alamat folder lintas sistem operasi.
-import path from "node:path";
-// cors = paket yang mengizinkan aplikasi dari alamat lain (misalnya Flutter web di
-// localhost:5000) memanggil API ini. Tanpa ini, browser akan memblokir request itu.
+// cors = paket yang mengizinkan aplikasi dari alamat lain (misalnya Flutter yang
+// berjalan di laptop atau HP) memanggil API ini. Tanpa ini, browser akan memblokir
+// request itu.
 import cors from "cors";
 // express = kerangka utama server kita. Dari sinilah kita membuat "app".
 import express from "express";
@@ -116,46 +118,10 @@ app.use("/api/wishlist", wishlistRoutes);
 // dan moderasi listing.
 app.use("/api/admin", adminRoutes);
 
-// =============================================================================
-// MELAYANI APLIKASI FLUTTER WEB DARI PATH AKAR  (/)
-// -----------------------------------------------------------------------------
-// MASALAHNYA:
-//   Di Vercel, keberadaan src/app.js membuat Express menjadi penangkap SEMUA
-//   permintaan. Berkas statis di public/ tetap bisa dibuka lewat alamat
-//   lengkapnya (/index.html, /main.dart.js), tetapi alamat akar "/" tidak
-//   punya berkas bernama itu, sehingga permintaan jatuh ke Express dan dijawab
-//   404 "Endpoint tidak ditemukan".
-//
-// SOLUSINYA: arahkan "/" ke /index.html sebelum sampai ke notFound.
-//   Dipakai redirect, BUKAN res.sendFile, karena di Vercel berkas public/
-//   disajikan oleh CDN dan tidak selalu ikut ke dalam bundel fungsi. Redirect
-//   selalu berhasil: peramban meminta ulang ke alamat yang memang ada.
-//
-// Penjagaan existsSync membuat perilaku di laptop tidak berubah: kalau folder
-// public/ belum ada (artinya Flutter belum disalin), rute ini tidak dipasang,
-// sehingga "/" tetap dijawab 404 seperti sebelumnya.
-const PUBLIC_DIR = path.join(import.meta.dirname, "..", "public");
-// KAPAN RUTE INI DIPASANG?
-//   - Di laptop: hanya kalau folder public/ memang ada (Flutter sudah disalin).
-//   - Di Vercel: SELALU. Alasannya penting: bundel fungsi Vercel hanya memuat berkas
-//     yang bisa dilacak secara statis, sedangkan alamat public/ disusun dinamis —
-//     akibatnya public/ TIDAK ikut ke dalam fungsi, sehingga existsSync bernilai
-//     salah dan rute "/" tidak pernah terdaftar. Itu sebabnya "/" sempat menjawab
-//     404 padahal /index.html tersedia (dilayani lapisan statis Vercel).
-//   process.env.VERCEL diisi otomatis oleh Vercel, jadi penanda ini andal.
-if (process.env.VERCEL || fs.existsSync(path.join(PUBLIC_DIR, "index.html"))) {
-  // (a) Untuk pengembangan lokal: layani seluruh isi public/ apa adanya.
-  //     Di Vercel baris ini diabaikan (dokumentasi Vercel: express.static tidak
-  //     dipakai untuk aset statis), jadi tidak berbahaya.
-  if (fs.existsSync(PUBLIC_DIR)) app.use(express.static(PUBLIC_DIR));
-
-  // (b) Arahkan "/" ke /index.html. Redirect dipakai (bukan res.sendFile) karena
-  //     berkas public/ disajikan CDN di Vercel, tidak ada di dalam bundel fungsi.
-  app.get("/", (req, res) => res.redirect("/index.html"));
-}
-
 // notFound dipasang SETELAH semua rute. Kalau request tidak cocok dengan rute mana pun
 // di atas, request akan sampai ke sini dan dijawab "404 Endpoint tidak ditemukan".
+// Ini juga yang dijawab bila alamat akar "/" dibuka: API ini memang tidak punya
+// halaman depan, karena aplikasi Flutter dijalankan di perangkat pengguna.
 app.use(notFound);
 // errorHandler harus paling akhir. Setiap error yang terjadi di rute atau middleware
 // mana pun akan "jatuh" ke sini, lalu diubah menjadi jawaban JSON yang rapi.

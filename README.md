@@ -113,10 +113,15 @@ cd web && npm run lint      # oxlint pada kode website
 | Bagian | Alamat | Keterangan |
 | --- | --- | --- |
 | Website company profile | **https://vita-travel.netlify.app** | Netlify, hasil build `web/dist` |
-| REST API | **https://vita-travel-api.vercel.app/api** | Vercel, satu project dengan aplikasi Flutter web |
-| Aplikasi Flutter (web) | **https://vita-travel-api.vercel.app** | Vercel, dibuka lewat `/index.html` |
-| Basis data | Aiven PostgreSQL | Rincian sambungan ada di [`docs/DEPLOY_VERCEL.md`](docs/DEPLOY_VERCEL.md) |
+| REST API | **https://vita-travel-api.vercel.app/api** | Vercel, hanya API — tanpa aplikasi Flutter |
+| Basis data | Aiven PostgreSQL | Tersambung dari API di Vercel |
 | Gambar (unggahan) | Cloudinary | Vercel tidak punya disk tetap, jadi gambar disimpan di Cloudinary |
+| Aplikasi Flutter | **di perangkat ini** | Dijalankan dengan `flutter run -d chrome`, lalu memanggil API di atas |
+
+Aplikasi Flutter sengaja **tidak** ikut di-deploy. Alamat API-nya sudah menjadi nilai
+bawaan di `mobile/lib/config.dart`, jadi aplikasi yang dijalankan di perangkat langsung
+tersambung. Kalau ingin diarahkan ke backend lokal, kirim
+`--dart-define=API_URL=http://localhost:3001/api`.
 
 Cara menyiapkan API di Vercel dijelaskan di [`docs/DEPLOY_VERCEL.md`](docs/DEPLOY_VERCEL.md),
 termasuk mengirim variabel lingkungan tanpa menampilkan nilainya di layar.

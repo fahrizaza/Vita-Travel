@@ -10,13 +10,12 @@
 #   dibuang, koneksi database akan gagal dengan pesan "self-signed certificate".
 #
 # CATATAN TENTANG GARIS MIRING DI DEPAN:
-#   - "uploads/"    -> cocok di KEDALAMAN MANA PUN, termasuk public/uploads/.
+#   - "uploads/"    -> cocok di KEDALAMAN MANA PUN.
 #   - "/uploads/"   -> hanya folder uploads di AKAR proyek.
-#   Kita memakai bentuk kedua, karena public/uploads/ justru HARUS ikut terunggah:
-#   di sanalah gambar contoh disajikan sebagai berkas statis.
+#   Kita memakai bentuk kedua supaya hanya folder kerja lokal yang dikecualikan.
 
 # Gambar hasil unggahan lokal di akar proyek (isi kerja, bukan aset yang disajikan).
-# Salinannya ada di public/uploads/ dan itulah yang dipakai saat deploy.
+# Di Vercel gambar disimpan di Cloudinary, jadi folder ini tidak pernah dibaca.
 /uploads/
 /uploads-test/
 

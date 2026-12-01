@@ -1,25 +1,37 @@
 # Panduan Deploy ke Vercel — Vita Travel
 
-Dokumen ini menjelaskan cara menaikkan **REST API** dan **aplikasi Flutter web** ke
-Vercel dalam **satu project**. Keduanya berbagi satu alamat.
+Dokumen ini menjelaskan cara menaikkan **REST API** ke Vercel. API itulah yang
+tersambung ke **Aiven** (basis data) dan **Cloudinary** (gambar).
+
+Aplikasi **Flutter tidak ikut ke Vercel**. Flutter dijalankan di perangkat
+pengguna — browser Chrome, emulator, atau HP — lalu memanggil API ini lewat
+internet.
 
 ---
 
 ## Bagian 1 — Bentuk akhirnya
 
 ```text
-https://vita-travel-api.vercel.app/          -> aplikasi Flutter web (berkas statis)
-https://vita-travel-api.vercel.app/api       -> REST API (Express)
-https://vita-travel-api.vercel.app/api/auth/login
+Vercel
+  https://vita-travel-api.vercel.app/api       -> REST API (Express)
+  https://vita-travel-api.vercel.app/api/auth/login
+
+Perangkat pengguna
+  Flutter (Chrome / emulator / HP)  ->  memanggil API di atas
 ```
 
-**Kenapa bisa satu alamat padahal beda jenis?** Vercel menyajikan isi folder
-`public/` lebih dulu sebagai berkas statis. Kalau alamat yang diminta tidak ada di
-sana, permintaan diteruskan ke Express. Karena Flutter tidak punya berkas bernama
-`api`, semua permintaan `/api/...` otomatis jatuh ke Express.
+**Kenapa Flutter tidak ikut di-deploy?** Aplikasi ini memang aplikasi perangkat,
+bukan situs. Satu-satunya bagian yang perlu hidup terus-menerus adalah API beserta
+basis datanya. Menjalankan Flutter di perangkat membuat alurnya sama seperti saat
+dipakai sehari-hari: perangkat memanggil server, server membaca Aiven dan menulis
+ke Cloudinary.
 
-**Keuntungan satu project:** tidak ada masalah CORS, hanya satu tempat mengisi
-variabel lingkungan, dan hanya satu alamat yang perlu diingat saat presentasi.
+**Alamat API ditentukan di satu tempat:** `mobile/lib/config.dart`. Nilai bawaannya
+adalah `https://vita-travel-api.vercel.app/api`, sehingga aplikasi yang dijalankan
+di perangkat ini langsung tersambung tanpa pengaturan tambahan.
+
+**Keuntungan pemisahan ini:** API bisa diperbarui tanpa membangun ulang aplikasi,
+dan aplikasi bisa dijalankan ulang tanpa menyentuh server.
 
 ---
 
@@ -89,21 +101,15 @@ public_id        : listings/1731400000-123456789
 
 ## Bagian 4 — Struktur yang dipakai
 
-### 4.1 Satu project, dua isi
+### 4.1 Vercel hanya berisi REST API
 
 | Isi | Letak di repo | Cara Vercel menanganinya |
 | --- | --- | --- |
-| Flutter web | `backend/public/` | disajikan sebagai berkas statis |
 | REST API | `backend/src/app.js` | dideteksi otomatis sebagai Express |
 
-**Kenapa Flutter disalin ke `backend/public/`?** Vercel hanya mengunggah isi folder
-yang di-link (di sini `backend/`). Berkas di `mobile/build/web/` berada di luar
-folder itu, jadi tidak akan ikut. Menyalinnya ke `backend/public/` membuat keduanya
-terbawa dalam satu deploy.
-
-**Kenapa `backend/public/` tidak masuk git?** Isinya 45 MB dan selalu bisa dibuat
-ulang. Yang disimpan hanya sumbernya (`mobile/lib`). Folder itu sudah ada di
-`backend/.gitignore`.
+Tidak ada berkas statis yang disajikan Vercel. Alamat di luar `/api` dijawab
+`404 Endpoint tidak ditemukan` — itu memang disengaja, karena tidak ada halaman
+depan yang perlu dibuka di alamat API.
 
 ### 4.2 Berkas pendukung
 
@@ -111,7 +117,7 @@ ulang. Yang disimpan hanya sumbernya (`mobile/lib`). Folder itu sudah ada di
 | --- | --- |
 | `backend/.vercelignore` | Mengecualikan `uploads/`, `*.md`; **tidak** mengecualikan `certs/` |
 | `backend/tools/vercel-env.mjs` | Menyalin `.env` ke Vercel tanpa menampilkan nilainya |
-| `backend/tools/siapkan-flutter-web.mjs` | Build Flutter + salin ke `backend/public/` |
+| `backend/tools/vercel-ca.mjs` | Mengirim sertifikat CA Aiven sebagai variabel lingkungan |
 | `backend/src/db.js` | `DATABASE_POOL_MAX` membatasi koneksi per instans |
 
 ### 4.3 Cara Vercel mendeteksi API
@@ -167,24 +173,23 @@ vercel link --yes --project vita-travel-api
 vercel --prod --yes
 ```
 
-### 6.2 Deploy berikutnya, kalau ada perubahan Flutter
+### 6.2 Deploy berikutnya
 
-Alamat API harus ditanam **saat build**, bukan saat aplikasi berjalan:
+Setiap perubahan backend cukup dideploy ulang:
 
 ```bash
 cd backend
-node tools/siapkan-flutter-web.mjs https://vita-travel-api.vercel.app/api
+export PATH="$HOME/.npm-global/bin:$PATH"
 vercel --prod --yes
 ```
 
-Skrip itu menjalankan `flutter build web --release --dart-define=API_URL=...`
-lalu menyalin hasilnya ke `backend/public/`.
-
-Kalau yang berubah hanya backend (JavaScript), cukup:
+**Aplikasi Flutter tidak ikut dideploy.** Kalau `mobile/lib` berubah, cukup jalankan
+ulang di perangkat ini — alamat API-nya sudah menjadi nilai bawaan di
+`mobile/lib/config.dart`:
 
 ```bash
-cd backend
-vercel --prod --yes
+cd mobile
+flutter run -d chrome
 ```
 
 ---
@@ -218,10 +223,21 @@ curl -i -X POST https://vita-travel-api.vercel.app/api/auth/login \
 
 Harus `200` dan mengembalikan `token`.
 
-### 7.4 Flutter web terbuka
+### 7.4 Aplikasi Flutter tersambung ke API
 
-Buka `https://vita-travel-api.vercel.app` di peramban. Aplikasi harus tampil, bukan
-halaman kosong. Kalau kosong, lihat tabel gejala di Bagian 8.
+Jalankan aplikasi di perangkat ini:
+
+```bash
+cd mobile
+flutter run -d chrome
+```
+
+Alamat bawaan sudah menunjuk API Vercel, jadi tidak perlu `--dart-define`. Kalau
+layar login muncul dan data listing terisi, berarti aplikasi berhasil memanggil API.
+
+Alamat di luar `/api` memang dijawab `404 Endpoint tidak ditemukan`. Itu bukan
+kerusakan: alamat API tidak menyajikan halaman apa pun, karena aplikasinya
+berjalan di perangkat.
 
 ---
 
@@ -232,8 +248,7 @@ halaman kosong. Kalau kosong, lihat tabel gejala di Bagian 8.
 | `500` di semua endpoint API | Variabel lingkungan belum diisi, atau `DATABASE_POOL_MAX` tidak diset |
 | `self-signed certificate in certificate chain` | `certs/aiven-ca.pem` tidak ikut terunggah |
 | `too many clients already` | `DATABASE_POOL_MAX` masih 10, bukan 1 |
-| Halaman `/` kosong | `backend/public/` kosong — Flutter belum disalin |
-| Aplikasi tampil tapi data tidak muncul | `API_URL` saat build salah, atau API belum hidup |
+| Aplikasi terbuka tapi data tidak muncul | API belum hidup, atau alamat di `config.dart` salah |
 | Gambar tidak muncul (`404`) | Kredensial Cloudinary kosong, atau migrasi belum dijalankan |
 | Unggah gambar gagal `500`/`502` | `CLOUDINARY_*` kosong (mode disk di Vercel hanya-baca) |
 | `Cannot find module` saat build | `npm install` gagal; periksa `package.json` |
@@ -242,14 +257,12 @@ halaman kosong. Kalau kosong, lihat tabel gejala di Bagian 8.
 
 ## Bagian 9 — Batasan yang perlu diketahui
 
-**Ukuran bundel.** Hasil build Flutter 45 MB (37 MB di antaranya `canvaskit`).
-Batas bundel fungsi Vercel 250 MB, jadi masih aman, tetapi setiap deploy mengunggah
-ulang seluruhnya. Kalau nanti melebihi batas, `canvaskit` bisa dimuat dari CDN
-dengan menghapus folder itu — dengan konsekuensi aplikasi butuh internet lebih baik.
+**Ukuran bundel.** Vercel hanya membawa kode backend, jadi bundelnya kecil dan
+deploy cepat. Hasil build Flutter tidak lagi ikut terunggah.
 
-**`canvaskit` dan `--no-web-resources-cdn`.** Saat mengembangkan di laptop, Flutter
-kadang perlu dijalankan dengan flag itu agar mesin CanvasKit tidak diunduh ulang.
-Untuk deploy ini tidak perlu: `canvaskit` sudah ikut di dalam `public/`.
+**Flutter butuh internet.** Aplikasi memanggil API di Vercel, jadi perangkat harus
+tersambung internet. Untuk demonstrasi tanpa internet, arahkan `API_URL` ke backend
+lokal lewat `--dart-define=API_URL=http://localhost:3001/api`.
 
 **Fungsi serverless dan koneksi database.** Setiap instans fungsi membuat kolam
 koneksi sendiri. Karena Aiven hanya mengizinkan 15 koneksi, `DATABASE_POOL_MAX=1`
@@ -259,13 +272,15 @@ bukan saran melainkan syarat.
 
 ## Bagian 10 — Catatan untuk presentasi
 
-Kalau penguji bertanya "kenapa website dan aplikasi di tempat berbeda":
+Kalau penguji bertanya "kenapa website, API, dan aplikasi di tempat berbeda":
 
 - Website company profile (`vita-travel.netlify.app`) adalah **etalase** — berkas
   statis yang selesai setelah dibangun, bahasanya Inggris, untuk calon pelanggan.
-- Aplikasi Flutter (`vita-travel-api.vercel.app`) adalah **produk** yang dipakai
-  sehari-hari — butuh API dan database, bahasanya Indonesia.
+- REST API (`vita-travel-api.vercel.app/api`) adalah **otak** — satu-satunya bagian
+  yang berjalan terus, tersambung ke Aiven dan Cloudinary.
+- Aplikasi Flutter dijalankan **di perangkat** — ia memanggil API itu, sama seperti
+  aplikasi sungguhan di HP pengguna.
 
-Kalau ditanya "kenapa satu project berisi dua hal": karena aplikasi dan API-nya
-saling membutuhkan. Menaruhnya di satu alamat menghilangkan masalah CORS dan
-membuat konfigurasi hanya perlu diurus sekali.
+Kalau ditanya "kenapa Flutter tidak ikut di-deploy": karena produknya memang
+aplikasi perangkat, bukan situs. Yang perlu hidup terus adalah API dan basis
+datanya; aplikasinya dipasang dan dijalankan di perangkat.

@@ -17,7 +17,7 @@
 | Penyusun | Fahri |
 | Tanggal Penyusunan | 15 November 2026 |
 | Tanggal Revisi | 30 November 2026 |
-| Versi Dokumen | 1.5.2 |
+| Versi Dokumen | 1.5.3 |
 | Repositori | `https://github.com/fahrizaza/Vita-Travel` |
 | Website Daring | `https://vita-travel.netlify.app` (rincian pada Bab IV.5.5) |
 | Basis Data Daring | Aiven for PostgreSQL (rincian pada Bab IV.5.3) |
@@ -174,7 +174,7 @@ benar-benar sesuai.
 | 12 | Pengelolaan versi | Inisialisasi repositori Git dan penyusunan cabang | 15 Nov 2026 | 15 Nov 2026 | 1 hari | Selesai |
 | 13 | Penyebaran | Deploy basis data ke Aiven | 15 Nov 2026 | 15 Nov 2026 | 1 hari | Selesai |
 | 14 | Penyebaran | Deploy website ke Netlify | 15 Nov 2026 | 15 Nov 2026 | 1 hari | Selesai |
-| 15 | Penyebaran | Deploy REST API (aplikasi Flutter web ikut dalam satu project) | 30 Nov 2026 | 30 Nov 2026 | 1 hari | Selesai |
+| 15 | Penyebaran | Deploy REST API ke Vercel (tersambung ke Aiven dan Cloudinary) | 30 Nov 2026 | 30 Nov 2026 | 1 hari | Selesai |
 | 16 | Penyempurnaan | Penataan ulang struktur: website dipindahkan ke folder `web/` | 15 Nov 2026 | 15 Nov 2026 | 1 hari | Selesai |
 | 17 | Penyebaran | Migrasi basis data ke layanan Aiven baru dan penyelarasan dokumen | 30 Nov 2026 | 30 Nov 2026 | 1 hari | Selesai |
 | 18 | Penyebaran | Build APK Android dengan alamat API daring | — | — | — | Belum dijalankan |
@@ -192,7 +192,8 @@ dikerjakan.
 Baris 13 dan 14 berstatus **selesai** karena basis data sudah berjalan di Aiven dan website sudah
 berjalan di Netlify; keduanya diuji dengan cara yang berbeda sesuai sifatnya — basis data diperiksa
 isinya, website diperiksa tampilannya di peramban. Baris 15 juga sudah **selesai**: REST API berjalan
-di Vercel bersama aplikasi Flutter web dalam satu project, dan seluruh endpoint diuji dari luar.
+di Vercel, tersambung ke basis data Aiven dan penyimpanan gambar Cloudinary, dan seluruh endpoint diuji
+dari luar. Aplikasi Flutter tidak ikut disebarkan; ia dijalankan di perangkat dan memanggil API itu.
 Baris 17 dicatat karena layanan Aiven yang dipakai sebelumnya berhenti beroperasi, sehingga basis data
 dipindahkan ke layanan baru dan sertifikat CA-nya diperbarui. Baris 18 sengaja dibiarkan berstatus
 **belum dijalankan** agar pembaca dokumen dapat melihat bahwa pembangunan APK Android masih terbuka,
@@ -1470,8 +1471,8 @@ komponen.
 | Repositori Git | **Selesai** | `https://github.com/fahrizaza/Vita-Travel`, bercabang menurut modul, rincian pada Bab IV.5.7 |
 | Basis data PostgreSQL | **Selesai** | Berjalan di Aiven, sudah diuji sambungan dan isinya, rincian pada Bab IV.5.3 |
 | Website company profile | **Selesai** | Berjalan di `https://vita-travel.netlify.app`, sudah diuji seluruh halamannya, rincian pada Bab IV.5.5 |
-| REST API | **Selesai** | Berjalan di `https://vita-travel-api.vercel.app/api`, satu project dengan aplikasi Flutter web, rincian pada Bab IV.5.4 |
-| Aplikasi mobile | **Sebagian** | Versi web sudah berjalan di `https://vita-travel-api.vercel.app`; APK Android belum dibangun |
+| REST API | **Selesai** | Berjalan di `https://vita-travel-api.vercel.app/api`, tersambung ke Aiven dan Cloudinary, rincian pada Bab IV.5.4 |
+| Aplikasi mobile | **Sebagian** | Berjalan di perangkat ini dan tersambung ke REST API di atas; APK Android belum dibangun |
 
 Karena itu, subbab 4.5.6 masih berisi **rancangan langkah penyebaran**, sedangkan subbab 4.5.3, 4.5.4,
 dan 4.5.5 sudah berisi **hasil yang benar-benar dikerjakan** beserta bukti pengujiannya. Subbab yang
@@ -1488,7 +1489,7 @@ sebagai kelanjutan, bukan sebagai syarat soal, dan kini juga sudah berjalan.
 | Website company profile | Vercel atau Netlify | **Netlify** | Keduanya menangani aplikasi statis hasil build Vite secara otomatis, menyediakan HTTPS, dan terhubung langsung ke repositori Git. Netlify dipilih karena perkakas baris perintahnya sudah tersedia dan sudah tertaut pada akun yang dipakai. |
 | Basis data PostgreSQL | Aiven | **Aiven** | Menyediakan PostgreSQL terkelola dengan pencadangan otomatis, dapat diakses dari luar jaringan lokal. |
 | REST API | Vercel (serverless) atau Render | **Vercel** (serverless) | Menjalankan aplikasi Node.js tanpa mengelola server sendiri. |
-| Aplikasi mobile | Build APK atau Flutter web | **Flutter web** (Vercel) | Dibagikan langsung atau di-host sebagai aplikasi web. Versi web sudah berjalan; APK menyusul. |
+| Aplikasi mobile | Dijalankan di perangkat | **Flutter di perangkat** | Aplikasi dijalankan di browser, emulator, atau HP, lalu memanggil REST API di Vercel. Yang disebarkan hanya API-nya; aplikasi sengaja tidak ikut di-deploy. |
 
 Baris website, basis data, REST API, dan aplikasi mobile pada tabel di atas sudah terwujud.
 
@@ -1558,23 +1559,26 @@ dihapus lagi. Setelah seluruh pengujian, data contoh dikembalikan ke keadaan awa
 
 ### 4.5.4 Penyebaran REST API ke Vercel (Sudah Dikerjakan)
 
-REST API berjalan di **`https://vita-travel-api.vercel.app/api`**. API dan aplikasi Flutter web
-ditempatkan dalam **satu project Vercel**, sehingga keduanya berbagi satu alamat:
+REST API berjalan di **`https://vita-travel-api.vercel.app/api`**, tersambung ke basis data
+Aiven dan penyimpanan gambar Cloudinary. Yang disebarkan ke Vercel **hanya API**; aplikasi
+Flutter tidak ikut, karena aplikasi itu dijalankan di perangkat pengguna dan memanggil API
+tersebut melalui internet.
 
 | Alamat | Isi |
 | --- | --- |
-| `https://vita-travel-api.vercel.app/` | aplikasi Flutter web (berkas statis) |
-| `https://vita-travel-api.vercel.app/api` | REST API (Express) |
+| `https://vita-travel-api.vercel.app/api` | REST API (Express), tersambung ke Aiven dan Cloudinary |
+| `mobile/lib/config.dart` | alamat API bawaan, dipakai aplikasi di perangkat ini |
 
 **A. Langkah yang dikerjakan**
 
-1. Menyalin seluruh isi `backend/` lalu menghubungkannya ke satu project Vercel.
+1. Menghubungkan folder `backend/` ke satu project Vercel.
 2. Mengisi variabel lingkungan: `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`,
-   `DATABASE_POOL_MAX`, `NODE_ENV`, dan `DATABASE_CA`.
+   `DATABASE_POOL_MAX`, `NODE_ENV`, `DATABASE_CA`, dan tiga variabel Cloudinary.
 3. Menjalankan `vercel --prod` dan mencatat alamat yang diberikan layanan.
-4. Membangun aplikasi Flutter web dengan `--dart-define=API_URL=https://vita-travel-api.vercel.app/api`,
-   lalu menyalin hasilnya ke `backend/public/` agar ikut ter-deploy.
-5. Menguji dari luar: seluruh alamat halaman dan endpoint dibuka satu per satu.
+4. Menetapkan alamat API itu sebagai nilai bawaan pada `mobile/lib/config.dart`, sehingga
+   aplikasi yang dijalankan di perangkat langsung tersambung tanpa pengaturan tambahan.
+5. Menguji dari luar: seluruh endpoint dibuka satu per satu dari aplikasi di perangkat dan
+   melalui permintaan HTTP langsung.
 
 **B. Tiga penyesuaian yang diperlukan agar berjalan di Vercel**
 
@@ -1586,8 +1590,7 @@ Vercel menjalankan API sebagai fungsi serverless, dan sifat itu menuntut tiga pe
 | Batas koneksi basis data | Setiap instans fungsi membuat kolam koneksi sendiri, sedangkan Aiven membatasi 15 koneksi | `DATABASE_POOL_MAX=1` membatasi satu koneksi per instans |
 | Sertifikat CA | Berkas `certs/` tidak otomatis ikut ke dalam bundel fungsi | Isi sertifikat dikirim sebagai variabel lingkungan `DATABASE_CA`, dan `vercel.json` mendaftarkannya lewat `includeFiles` |
 
-Dua penyesuaian lain muncul saat pengujian: alamat akar `/` diarahkan ke `index.html` karena
-Vercel menyerahkan seluruh permintaan ke Express, dan `trust proxy` diaktifkan agar alamat gambar
+Satu penyesuaian lain muncul saat pengujian: `trust proxy` diaktifkan agar alamat gambar
 tersusun sebagai `https://` — tanpa itu peramban memblokirnya sebagai konten campuran.
 
 **C. Bukti penyebaran**
@@ -1601,7 +1604,7 @@ tersusun sebagai `https://` — tanpa itu peramban memblokirnya sebagai konten c
 | `GET /api/admin/dashboard` tanpa token | 401, sesuai rancangan |
 | Seluruh alamat gambar | 16 dari 16 dapat dibuka, semuanya `https://res.cloudinary.com` |
 | Unggah gambar baru (seller menambah listing) | 201, berkas tersimpan di Cloudinary dan alamatnya dapat dibuka; 18 gambar lama sudah dipindahkan ke sana |
-| Halaman akar `/` | 302 menuju `index.html`, lalu aplikasi Flutter tampil |
+| Aplikasi Flutter di perangkat | tersambung ke API di atas; layar masuk dan daftar listing terisi |
 | Uji otomatis `npm test` | 22 dari 22 lulus |
 
 ### 4.5.5 Penyebaran Website ke Netlify (Sudah Dikerjakan)
@@ -1676,7 +1679,7 @@ proyek: **`https://github.com/fahrizaza/Vita-Travel`** (publik).
 
 | Cabang | Fungsi | Isi |
 | --- | --- | --- |
-| `main` | Versi stabil dan siap diserahkan | Seluruh sistem, diberi penanda versi rilis; terakhir `v1.5.2` |
+| `main` | Versi stabil dan siap diserahkan | Seluruh sistem, diberi penanda versi rilis; terakhir `v1.5.3` |
 | `develop` | Penggabungan seluruh fitur sebelum masuk `main` | Seluruh sistem, titik lanjut pengerjaan berikutnya |
 | `feature/website-profil` | Pengerjaan website company profile | `web/`, `legacy/` |
 | `feature/backend-api` | Pengerjaan REST API dan basis data | `backend/` |
@@ -1710,6 +1713,7 @@ Penanda versi yang sudah dibuat:
 | `v1.5.0` | Penyebaran REST API dan aplikasi Flutter web ke Vercel dalam satu project |
 | `v1.5.1` | Diagram diganti hasil ekspor draw.io dan panduan presentasi ditambahkan |
 | `v1.5.2` | Lima tangkapan layar alur transaksi dilengkapi pada Bab V.5.2.6 |
+| `v1.5.3` | Vercel hanya menjalankan REST API; aplikasi Flutter dijalankan di perangkat |
 
 Perintah yang dipakai:
 
@@ -1939,8 +1943,8 @@ berkas itu, sehingga diagram dapat diperbarui bila rancangan berubah.
 | Versi terilis | `v1.0.0` sistem, `v1.1.0` dokumen, `v1.2.0` basis data Aiven, `v1.3.0` penyebaran website, `v1.4.0` penataan struktur, `v1.4.1` penyelarasan dokumen, `v1.5.0` penyebaran API dan Flutter web, `v1.5.1` diagram draw.io dan panduan presentasi, `v1.5.2` tangkapan layar alur transaksi |
 | Cabang | `main`, `develop`, `feature/website-profil`, `feature/backend-api`, `feature/mobile-app`, `feature/dokumentasi`, `feature/database-aiven`, `feature/deploy-website`, `refactor/pisahkan-web`, serta cabang `fix/*` untuk perbaikan |
 | **Alamat website (daring)** | **`https://vita-travel.netlify.app`** — sudah berjalan, seluruh halaman diuji |
-| Alamat API hasil deploy | **`https://vita-travel-api.vercel.app/api`** — sudah berjalan, satu project dengan aplikasi Flutter web |
-| Aplikasi Flutter web | **`https://vita-travel-api.vercel.app`** — dibuka di peramban, memakai API yang sama |
+| Alamat API hasil deploy | **`https://vita-travel-api.vercel.app/api`** — sudah berjalan, tersambung ke Aiven dan Cloudinary |
+| Aplikasi Flutter | Dijalankan **di perangkat** (Chrome, emulator, atau HP) dan memanggil API di atas; alamat bawaannya di `mobile/lib/config.dart` |
 | Host basis data | `pg-247cfa5b-botfarry01-53d1.a.aivencloud.com:14156`, database `vita_travel` (Aiven, PostgreSQL 18.7) |
 | Sertifikat CA basis data | `backend/certs/aiven-ca.pem` |
 | Berkas konfigurasi penyebaran | `netlify.toml` (akar proyek), `web/public/_redirects` |

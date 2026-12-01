@@ -15,7 +15,7 @@ Kerjakan berurutan. Total sekitar 10 menit.
 | 1 | Internet hidup | Aiven dan Vercel butuh internet. Tanpa internet, demo daring tidak jalan. |
 | 2 | API menjawab | Buka `https://vita-travel-api.vercel.app/api` — harus muncul `{"success":true,"message":"API berjalan"}` |
 | 3 | Website hidup | Buka `https://vita-travel.netlify.app` |
-| 4 | Aplikasi Flutter hidup | Buka `https://vita-travel-api.vercel.app/index.html` |
+| 4 | Aplikasi Flutter hidup | `cd mobile && flutter run -d chrome` — aplikasi tersambung ke API Vercel |
 | 5 | Backend lokal siap | `cd backend && npm run dev` → `http://localhost:3001/api` |
 | 6 | Data masih ada | Login `admin@vitatravel.id` / `Password123` berhasil |
 
@@ -41,7 +41,7 @@ Jangan mulai dari kode. Mulai dari yang bisa dilihat, baru turun ke kode.
 | Waktu | Bagian | Yang ditunjukkan |
 | --- | --- | --- |
 | 0–2 menit | Website | 12 entri rute: beranda, 6 halaman retreat, coaches, contacts, privacy, terms, dan halaman 404 |
-| 2–8 menit | Aplikasi (Flutter web) | Alur lengkap satu pesanan dari buyer sampai seller |
+| 2–8 menit | Aplikasi (Flutter, dijalankan di perangkat) | Alur lengkap satu pesanan dari buyer sampai seller |
 | 8–10 menit | Panel admin | Verifikasi seller, moderasi listing, dashboard |
 | 10–13 menit | Dokumen SRS | Bab 2 jadwal, Bab 3 kebutuhan, Bab 4 rancangan, Bab 4.5 penyebaran |
 | 13–15 menit | Live coding | Bagian 5 di dokumen ini |
@@ -216,7 +216,7 @@ riwayat pesanan yang mengacu ke listing itu tidak rusak.
 | --- | --- | --- |
 | API daring 500 | Internet mati atau Aiven sedang gangguan | Jalankan backend lokal: `cd backend && npm run dev` |
 | Gambar tidak muncul | Cloudinary lambat | Tunggu, lalu muat ulang halaman |
-| Aplikasi Flutter kosong | Build web belum termuat | Buka `/index.html` langsung, bukan `/` |
+| Aplikasi Flutter kosong | Alamat API salah atau API belum hidup | Periksa `/api` membalas 200, lalu jalankan ulang `flutter run -d chrome` |
 | Halaman website 404 saat dimuat ulang | Aturan pengalihan Netlify | Buka dari menu, jangan ketik alamat langsung |
 
 Kalau internet mati total, seluruh demo diarahkan ke lokal:

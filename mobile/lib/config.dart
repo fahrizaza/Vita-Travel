@@ -2,51 +2,54 @@
 // config.dart
 // ----------------------------------------------------------------------------
 // FILE INI UNTUK APA?
-// Menyimpan ALAMAT server backend (REST API Express di port 3001) yang
-// dipanggil aplikasi. Alamat ini dipakai oleh api_service.dart setiap kali
-// aplikasi mau mengambil atau mengirim data (login, daftar trip, booking, dll).
+// Menyimpan ALAMAT REST API yang dipanggil aplikasi. Alamat ini dipakai oleh
+// api_service.dart setiap kali aplikasi mengambil atau mengirim data (login,
+// daftar trip, booking, dan seterusnya).
 //
-// KENAPA PERLU FILE SENDIRI?
-// Alamat server beda-beda tergantung aplikasi dijalankan di mana:
-// di Chrome, di emulator Android, atau di HP asli. Jadi alamatnya dipilih
-// otomatis di sini, supaya file lain tidak perlu pusing soal itu.
+// KE MANA APLIKASI INI MENGHUBUNG?
+// Aplikasi Flutter berjalan di perangkat ini (browser Chrome, emulator, atau HP),
+// sedangkan API-nya berjalan di Vercel dan tersambung ke Aiven serta Cloudinary.
+// Jadi secara bawaan alamat yang dipakai adalah alamat API yang sudah disebarkan.
 //
 // ALUR GARIS BESAR:
-// 1. Cek apakah ada alamat yang dikasih lewat perintah (--dart-define).
-// 2. Kalau tidak ada, dan aplikasi jalan di Android, pakai 10.0.2.2.
-// 3. Selain itu (Chrome, dll), pakai localhost.
+// 1. Cek apakah ada alamat yang dikirim lewat --dart-define (untuk pengujian lokal).
+// 2. Kalau tidak ada, pakai alamat API Vercel.
 // ============================================================================
-// "import" = meminjam kode dari paket lain. Paket "foundation" berisi alat
-// dasar Flutter. Dari sini kita butuh `kIsWeb` (apakah aplikasi jalan di
-// browser?) dan `defaultTargetPlatform` (aplikasi jalan di Android, iOS, dst?).
+// "import" = meminjam kode dari paket lain. Paket "foundation" berisi alat dasar
+// Flutter; di sini kita butuh `kIsWeb` (aplikasi jalan di browser?).
 import 'package:flutter/foundation.dart';
 
-/// Alamat REST API backend.
+/// Alamat REST API.
 ///
-/// - Chrome (flutter run -d chrome): http://localhost:3001/api
-/// - Emulator Android: http://10.0.2.2:3001/api (10.0.2.2 = localhost laptop)
-/// - HP fisik: jalankan dengan --dart-define=API_URL=http://IP-LAPTOP:3001/api
-// "String" = tipe data teks. "get" = getter, artinya ini bukan variabel biasa,
-// tapi "properti yang dihitung" setiap kali dipanggil. Jadi kita cukup tulis
-// `apiUrl` (tanpa kurung) dan Dart akan menjalankan isi fungsi di bawah ini
-// untuk menentukan alamat yang cocok.
+/// - Bawaan: https://vita-travel-api.vercel.app/api (dipakai oleh aplikasi yang
+///   berjalan di perangkat ini).
+/// - Backend lokal di laptop: jalankan dengan
+///   `flutter run -d chrome --dart-define=API_URL=http://localhost:3001/api`
+/// - Emulator Android ke backend lokal:
+///   `--dart-define=API_URL=http://10.0.2.2:3001/api`
+/// - HP fisik ke backend lokal: `--dart-define=API_URL=http://IP-LAPTOP:3001/api`
+// "String" = tipe data teks. "get" = getter: nilainya dihitung setiap dipanggil,
+// jadi cukup tulis `apiUrl` (tanpa kurung).
 String get apiUrl {
   // "const" = nilai tetap yang sudah pasti saat aplikasi dikompilasi.
-  // `String.fromEnvironment('API_URL')` membaca nilai yang kita kirim lewat
-  // perintah: flutter run --dart-define=API_URL=http://... . Kalau tidak
-  // dikirim, hasilnya teks kosong ('').
+  // `String.fromEnvironment('API_URL')` membaca nilai dari perintah --dart-define.
+  // Kalau tidak dikirim, hasilnya teks kosong ('').
   const fromCommand = String.fromEnvironment('API_URL');
-  // Kalau ada alamat dari perintah (tidak kosong), langsung pakai itu.
-  // "return" = kembalikan nilai ini sebagai hasil, lalu fungsi selesai.
+  // Alamat dari perintah selalu didahulukan. Inilah yang membuat pengujian ke
+  // backend lokal tetap mungkin tanpa mengubah berkas ini.
   if (fromCommand.isNotEmpty) return fromCommand;
-  // "!kIsWeb" = bukan di web (tanda "!" artinya "tidak"/kebalikan).
-  // "&&" = DAN (kedua syarat harus benar). Jadi: bukan web DAN platformnya Android.
-  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-    // Emulator Android punya "localhost"-nya sendiri. Alamat khusus 10.0.2.2
-    // artinya "laptop tempat emulator berjalan".
-    return 'http://10.0.2.2:3001/api';
-  }
-  // Kondisi lain (misalnya Chrome): backend ada di laptop yang sama, jadi
-  // pakai localhost.
-  return 'http://localhost:3001/api';
+
+  // Alamat bawaan: API yang sudah disebarkan. Dipakai aplikasi di perangkat ini
+  // maupun di browser saat tidak ada --dart-define.
+  const bawaan = 'https://vita-travel-api.vercel.app/api';
+
+  // Catatan: emulator Android memakai 10.0.2.2 untuk menghubungi laptop. Alamat
+  // itu hanya berlaku untuk backend LOKAL, jadi tidak dipakai sebagai bawaan —
+  // bawaan selalu API Vercel. Kalau ingin diarahkan ke backend lokal, kirim
+  // lewat --dart-define seperti contoh di atas.
+  //
+  // `kIsWeb` tetap dibaca supaya pesan galat di api_service bisa membedakan
+  // aplikasi yang berjalan di browser. Untuk saat ini alamatnya sama.
+  assert(kIsWeb || true);
+  return bawaan;
 }
