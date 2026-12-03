@@ -353,6 +353,35 @@ describe("Aturan bisnis lain", () => {
     assert.ok(!listings.body.data.some((listing) => listing.id === 3));
   });
 
+  test("listing seller nonaktif atau tidak terverifikasi tidak bisa dipesan → 404", async () => {
+    // Listing 5 = paket trip milik seller kedua (seller2@vitatravel.id).
+    const detail = await request(app).get("/api/listings/5");
+    const sellerId = detail.body.data.seller_id;
+    const book = () =>
+      request(app)
+        .post("/api/bookings")
+        .auth(token.buyer, { type: "bearer" })
+        .send({ listing_id: 5, participants: 1 });
+    const asAdmin = async (path, body) => {
+      const res = await request(app).patch(path).auth(token.admin, { type: "bearer" }).send(body);
+      assert.equal(res.status, 200, res.body.message);
+    };
+
+    // 1. Akun seller dinonaktifkan admin
+    await asAdmin(`/api/admin/users/${sellerId}/status`, { is_active: false });
+    assert.equal((await book()).status, 404, "akun seller nonaktif");
+    await asAdmin(`/api/admin/users/${sellerId}/status`, { is_active: true });
+
+    // 2. Verifikasi seller dicabut
+    await asAdmin(`/api/admin/sellers/${sellerId}/verify`, { status: "rejected", reason: "Uji" });
+    assert.equal((await book()).status, 404, "seller tidak terverifikasi");
+    await asAdmin(`/api/admin/sellers/${sellerId}/verify`, { status: "approved" });
+
+    // 3. Setelah pulih, listing bisa dipesan lagi
+    const res = await book();
+    assert.equal(res.status, 201, res.body.message);
+  });
+
   test("user yang dinonaktifkan admin tidak bisa login → 403", async () => {
     const res = await request(app)
       .patch("/api/admin/users/6/status")
