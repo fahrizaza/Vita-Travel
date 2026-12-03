@@ -194,13 +194,24 @@ export async function createBooking(req, res) {
     // client.query (bukan pool.query), supaya ikut masuk ke dalam paket transaksi.
     //
     // CARA BACA QUERY:
-    //   SELECT * FROM listings          = ambil semua kolom tabel listings.
-    //   WHERE id = $1                   = hanya listing dengan id yang dikirim buyer.
-    //   AND status = 'active'           = dan hanya yang berstatus aktif
+    //   SELECT l.* FROM listings l      = ambil semua kolom tabel listings.
+    //   JOIN users / seller_profiles    = ikut melihat akun dan verifikasi pemiliknya.
+    //   WHERE l.id = $1                 = hanya listing dengan id yang dikirim buyer.
+    //   AND l.status = 'active'         = dan hanya yang berstatus aktif
     //                                     (listing nonaktif/ditangguhkan tidak bisa dipesan).
-    //   FOR UPDATE                      = kunci baris ini sampai transaksi selesai.
+    //   AND su.is_active = TRUE         = akun seller tidak sedang dinonaktifkan admin.
+    //   AND sp.verification_status      = seller masih terverifikasi.
+    //   FOR UPDATE OF l                 = kunci baris listing sampai transaksi selesai.
+    //
+    // Dua syarat tentang seller sama dengan syarat pencarian publik (getListings),
+    // supaya listing yang disembunyikan juga tidak bisa dipesan lewat Favorit.
     const found = await client.query(
-      "SELECT * FROM listings WHERE id = $1 AND status = 'active' FOR UPDATE",
+      `SELECT l.* FROM listings l
+       JOIN users su ON su.id = l.seller_id
+       JOIN seller_profiles sp ON sp.user_id = l.seller_id
+       WHERE l.id = $1 AND l.status = 'active'
+         AND su.is_active = TRUE AND sp.verification_status = 'approved'
+       FOR UPDATE OF l`,
       [listing_id],
     );
     // Ambil listing hasil query.

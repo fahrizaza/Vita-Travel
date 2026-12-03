@@ -103,7 +103,7 @@ APK untuk dipasang di HP: `flutter build apk --dart-define=API_URL=http://IP-LAP
 ### 4. Test otomatis
 
 ```bash
-cd backend && npm test      # 22 test API: auth, role, validasi, upload, alur pesanan
+cd backend && npm test      # 23 test API: auth, role, validasi, upload, alur pesanan
 cd mobile && flutter test   # validator, format, pengalihan role, form login, dialog hapus
 cd web && npm run lint      # oxlint pada kode website
 ```
